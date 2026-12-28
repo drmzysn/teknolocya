@@ -965,6 +965,52 @@
     let touchSwipeStart = { x: 0, y: 0, active: false };
     let audioCtx = null;
     let expiredAlertedOrders = new Set();
+    let pendingFocusProductId = null;
+
+    function getProductCode(p) {
+      if (!p) return '';
+      if (p.productCode) return p.productCode;
+      const digits = String(p.id || '').replace(/\D+/g, '').slice(-4) || '0000';
+      return 'TK-' + digits;
+    }
+
+    function buildProductLink(productId) {
+      try {
+        const origin = window.location.origin && window.location.origin.startsWith('http')
+          ? window.location.origin + window.location.pathname
+          : 'https://teknolocya.com/';
+        return `${origin}?urun=${encodeURIComponent(productId)}`;
+      } catch (e) {
+        return `https://teknolocya.com/?urun=${encodeURIComponent(productId)}`;
+      }
+    }
+
+    function focusProductFromUrlIfNeeded() {
+      if (!pendingFocusProductId) return;
+      const targetId = pendingFocusProductId;
+      const prod = (state.products || []).find(p => p.id === targetId);
+      if (!prod) return;
+
+      const targetCat = prod.category === 'magaza' ? 'magaza' : 'mezat';
+      if (session?.role === 'admin' && !adminViewingStore) {
+        adminViewingStore = true;
+        const tBtn = document.getElementById('toggleViewBtn');
+        if (tBtn) tBtn.textContent = 'Panel';
+      }
+      if (currentStoreTab !== targetCat) {
+        switchStoreTab(targetCat);
+      }
+
+      pendingFocusProductId = null;
+      setTimeout(() => {
+        const el = document.getElementById(`product_card_${targetId}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('ring-4', 'ring-emerald-500');
+          setTimeout(() => el.classList.remove('ring-4', 'ring-emerald-500'), 3500);
+        }
+      }, 220);
+    }
 
     function parseTrDateToMs(dateStr) {
       if (!dateStr || typeof dateStr !== 'string') return 0;
@@ -1697,6 +1743,7 @@
       btn.textContent = 'Buluta Yükleniyor...';
 
       const productId = 'prod_' + Date.now();
+      const productCode = 'TK-' + String(Date.now()).slice(-4);
       let uploaded = { images: [], videos: [] };
 
       try {
@@ -1711,6 +1758,7 @@
 
       state.products.unshift({
         id: productId,
+        productCode,
         name,
         category,
         price: cashPrice,
@@ -2061,9 +2109,13 @@
           const isRestricted = !isAdmin && session?.role === 'customer' && getCustomerCardStatus(session?.phone) === 'red';
           const isClosedBySchedule = !isAdmin && currentStoreTab === 'mezat' && auctionPhase !== 'live';
           const isBtnDisabled = isAdmin || p.stock <= 0 || isRestricted || isClosedBySchedule;
-          const waText = encodeURIComponent(`Merhaba, TEKNOLOCYAİLESİ sitesindeki "${p.name}" ürünü hakkında bilgi almak istiyorum.`);
+          const pCode = getProductCode(p);
+          const pLink = buildProductLink(p.id);
+          const waText = encodeURIComponent(
+            `Merhaba, TEKNOLOCYAİLESİ sitesindeki "${p.name}" (${cashP}₺) ürünü hakkında bilgi almak istiyorum.\nKod: ${pCode}\nÜrün Linki: ${pLink}`
+          );
           return `
-            <article class="bg-white rounded-2xl shadow-lg p-4 space-y-3">
+            <article id="product_card_${p.id}" class="bg-white rounded-2xl shadow-lg p-4 space-y-3 transition-all duration-300">
               ${mediaHtml}
               <div class="flex items-start justify-between gap-2">
                 <h3 class="text-base font-extrabold text-slate-900">${p.name}</h3>
@@ -2132,7 +2184,9 @@
         admList.innerHTML = state.products.map(p => `
           <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
             <div class="min-w-0">
-              <div class="text-sm font-bold text-slate-900 truncate">${p.name}</div>
+              <div class="text-sm font-bold text-slate-900 truncate">
+                <span class="inline-block mr-1 px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 text-[10px] font-extrabold align-middle">${getProductCode(p)}</span>${p.name}
+              </div>
               <div class="text-[11px] text-slate-600">💵 ${p.cashPrice || p.price}₺ · 💳 ${p.cardPrice || p.price}₺ · Stok: ${p.stock}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
@@ -2189,6 +2243,7 @@
         }).join('');
         updateOrderCountdowns();
       }
+      focusProductFromUrlIfNeeded();
     }
 
     function initPullToRefresh() {
@@ -2266,6 +2321,11 @@
     window.addEventListener('DOMContentLoaded', async () => {
       generateBrandIcons();
       initPullToRefresh();
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const urunParam = params.get('urun');
+        if (urunParam) pendingFocusProductId = urunParam;
+      } catch (e) {}
       state = await loadState();
       listenRealtimeState();
       listenPresence();
