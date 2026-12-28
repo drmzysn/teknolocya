@@ -397,6 +397,34 @@
 
       <!-- YÖNETİCİ PANELİ -->
       <section id="adminPanel" class="hidden space-y-4">
+
+        <!-- CANLI AKTİF KULLANICILAR (WHATSAPP GİBİ ÇEVRİMİÇİ LİSTE) -->
+        <div class="bg-white rounded-2xl shadow-lg p-4 sm:p-5 space-y-3 border border-emerald-200">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              Şu An Aktif Kişiler
+            </h2>
+            <span id="activeUsersCountBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">0 aktif</span>
+          </div>
+          <p class="text-[11px] text-slate-600">
+            Uygulamayı açık tutup ürün bakan <strong>kayıtlı müşteriler</strong> ve <strong>misafirler</strong> anlık olarak burada görünür.
+          </p>
+          <div id="adminActiveUsersList" class="space-y-2"></div>
+        </div>
+
+        <!-- MÜŞTERİ KART & KISIT YÖNETİMİ (MANUEL AÇMA / KALDIRMA) -->
+        <div class="bg-white rounded-2xl shadow-lg p-4 sm:p-5 space-y-3 border border-amber-200">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-extrabold text-slate-900">🟨🟥 Müşteri Kart & Kısıt Yönetimi</h2>
+            <span id="restrictedCountBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">0 kısıtlı</span>
+          </div>
+          <p class="text-[11px] text-slate-600">
+            Ödeme gecikmesi veya istenmeyen durumlarda verilen <strong>sarı / kırmızı kartları</strong> buradan tek tıkla kaldırıp müşterinin alım kısıtını açabilirsiniz.
+          </p>
+          <div id="adminCustomerCardsList" class="space-y-2"></div>
+        </div>
+
         <div class="bg-white rounded-2xl shadow-lg p-4 sm:p-5 space-y-3 border border-emerald-100">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-base font-extrabold text-slate-900">🕒 Mezat Saat Ayarları</h2>
@@ -573,13 +601,105 @@
     const storage = firebase.storage();
 
     const SESSION_KEY = 'teknolocya_session_v2';
+    const VISITOR_ID_KEY = 'teknolocya_visitor_id_v1';
     const ADMIN_PASS = 'Migi202677.';
     const APP_DOC_REF = db.collection('app').doc('state');
+    const PRESENCE_COL_REF = db.collection('presence');
+    const ACTIVE_WINDOW_MS = 90 * 1000;
     const PAYMENT_TIMEOUT_MS = 30 * 60 * 1000;
     const CARD_PICKUP_TIMEOUT_MS = 4 * 24 * 60 * 60 * 1000;
 
     const CLOUDINARY_CLOUD_NAME = 'spjomnbo';
     const CLOUDINARY_UPLOAD_PRESET = 'teknolocya';
+
+    function getVisitorId() {
+      try {
+        let vid = sessionStorage.getItem(VISITOR_ID_KEY);
+        if (!vid) {
+          vid = 'v_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+          sessionStorage.setItem(VISITOR_ID_KEY, vid);
+        }
+        return vid;
+      } catch (e) {
+        return 'v_' + Math.random().toString(36).slice(2, 10);
+      }
+    }
+
+    const visitorId = getVisitorId();
+    let activePresenceDocs = [];
+    let unsubscribePresence = null;
+    let presenceInterval = null;
+
+    function sendPresenceHeartbeat() {
+      try {
+        const role = session?.role || 'guest';
+        const phone = session?.role === 'customer' ? session.phone : '';
+        const customerCode = phone ? getOrCreateCustomerCode(phone) : '';
+        PRESENCE_COL_REF.doc(visitorId).set({
+          visitorId,
+          role,
+          phone,
+          customerCode,
+          tab: currentStoreTab === 'magaza' ? 'Sabit Mağaza' : 'Canlı Mezat',
+          lastSeenMs: Date.now()
+        }, { merge: true }).catch(() => {});
+      } catch (e) {}
+    }
+
+    function listenPresence() {
+      try {
+        if (unsubscribePresence) unsubscribePresence();
+        unsubscribePresence = PRESENCE_COL_REF.onSnapshot(
+          (snap) => {
+            activePresenceDocs = snap.docs.map(d => d.data() || {});
+            renderActiveUsersList();
+          },
+          (err) => {
+            console.warn('Presence listener error:', err);
+          }
+        );
+      } catch (e) {}
+    }
+
+    function renderActiveUsersList() {
+      const list = document.getElementById('adminActiveUsersList');
+      const badge = document.getElementById('activeUsersCountBadge');
+      if (!list || !badge) return;
+
+      const now = Date.now();
+      const active = activePresenceDocs
+        .filter(u => (now - Number(u.lastSeenMs || 0)) <= ACTIVE_WINDOW_MS && u.role !== 'admin')
+        .sort((a, b) => Number(b.lastSeenMs || 0) - Number(a.lastSeenMs || 0));
+
+      const custActive = active.filter(u => u.role === 'customer');
+      const guestActive = active.filter(u => u.role !== 'customer');
+      badge.textContent = `${active.length} aktif (${custActive.length} müşteri, ${guestActive.length} misafir)`;
+
+      if (!active.length) {
+        list.innerHTML = `<p class="text-xs text-slate-500">Şu an uygulamada aktif bakan kullanıcı yok.</p>`;
+        return;
+      }
+
+      list.innerHTML = active.map(u => {
+        const secsAgo = Math.max(0, Math.round((now - Number(u.lastSeenMs || 0)) / 1000));
+        const timeLabel = secsAgo < 15 ? 'Şimdi aktif' : `${secsAgo} sn önce`;
+        const isCust = u.role === 'customer';
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
+              <div class="min-w-0">
+                <div class="font-bold text-slate-900 truncate">
+                  ${isCust ? `${u.phone} (${u.customerCode || 'Müşteri'})` : 'Misafir Ziyaretçi'}
+                </div>
+                <div class="text-[11px] text-slate-600">Bölüm: <strong>${u.tab || 'Canlı Mezat'}</strong></div>
+              </div>
+            </div>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-emerald-800 border border-emerald-200 shrink-0">${timeLabel}</span>
+          </div>
+        `;
+      }).join('');
+    }
 
     function defaultState() {
       return {
@@ -761,7 +881,6 @@
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        // Yumuşak, enerjik ve alışveriş dürtüsü uyandıran baz geçiş: sıcak turuncu → canlı zümrüt yeşili
         const bg = ctx.createLinearGradient(0, 0, size, size);
         bg.addColorStop(0, '#f59e0b');
         bg.addColorStop(0.38, '#10b981');
@@ -770,21 +889,18 @@
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, size, size);
 
-        // Sol üst: yumuşak sıcak turuncu parıltı
         const tl = ctx.createRadialGradient(size * 0.08, size * 0.08, 0, size * 0.08, size * 0.08, size * 0.62);
         tl.addColorStop(0, 'rgba(251, 146, 60, 0.92)');
         tl.addColorStop(1, 'rgba(251, 146, 60, 0)');
         ctx.fillStyle = tl;
         ctx.fillRect(0, 0, size, size);
 
-        // Merkez / sağ: vurgun ve parlak zümrüt yeşili parıltı
         const centerGlow = ctx.createRadialGradient(size * 0.62, size * 0.48, 0, size * 0.62, size * 0.48, size * 0.65);
         centerGlow.addColorStop(0, 'rgba(52, 211, 153, 0.68)');
         centerGlow.addColorStop(1, 'rgba(52, 211, 153, 0)');
         ctx.fillStyle = centerGlow;
         ctx.fillRect(0, 0, size, size);
 
-        // SVG logo koordinatlarını (120x120) merkeze ölçekleyerek çiz
         const pad = 74;
         const drawSize = size - pad * 2;
         const scale = drawSize / 120;
@@ -792,7 +908,6 @@
         ctx.translate(pad, pad);
         ctx.scale(scale, scale);
 
-        // Beyaz eğik T gövdesi
         ctx.fillStyle = '#FFFFFF';
         ctx.beginPath();
         ctx.moveTo(32, 22);
@@ -811,7 +926,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Parlak nane yeşili vurgu parçası
         ctx.fillStyle = '#bbf7d0';
         ctx.beginPath();
         ctx.moveTo(73, 72);
@@ -993,6 +1107,95 @@
       return state.customerCards[phone] || 'none';
     }
 
+    async function setCustomerCardStatus(phone, status) {
+      playClickSound();
+      if (session?.role !== 'admin' || !phone) return;
+      if (!state.customerCards) state.customerCards = {};
+      if (status === 'none') {
+        delete state.customerCards[phone];
+      } else {
+        state.customerCards[phone] = status;
+      }
+      const ok = await saveState();
+      if (ok) {
+        renderAll();
+        const label = status === 'none'
+          ? 'Kart kaldırıldı, alım kısıtı açıldı!'
+          : status === 'yellow'
+            ? 'Sarı kart tanımlandı.'
+            : 'Kırmızı kart tanımlandı.';
+        showToast(`${phone} — ${label}`);
+      }
+    }
+
+    function renderCustomerCardsManager() {
+      const list = document.getElementById('adminCustomerCardsList');
+      const badge = document.getElementById('restrictedCountBadge');
+      if (!list || !badge) return;
+
+      const phoneSet = new Set([
+        ...Object.keys(state.customerCards || {}),
+        ...Object.keys(state.customerCodes || {}),
+        ...Object.keys(state.pins || {})
+      ]);
+      const phones = Array.from(phoneSet).filter(p => p && p !== 'Yönetici');
+
+      const restrictedCount = phones.filter(p => {
+        const st = getCustomerCardStatus(p);
+        return st === 'yellow' || st === 'red';
+      }).length;
+      badge.textContent = `${restrictedCount} kartlı`;
+
+      if (!phones.length) {
+        list.innerHTML = `<p class="text-xs text-slate-500">Henüz kayıtlı müşteri yok.</p>`;
+        return;
+      }
+
+      // Önce kırmızı ve sarı kartlıları üstte göster
+      phones.sort((a, b) => {
+        const score = (p) => getCustomerCardStatus(p) === 'red' ? 2 : getCustomerCardStatus(p) === 'yellow' ? 1 : 0;
+        return score(b) - score(a);
+      });
+
+      list.innerHTML = phones.map(phone => {
+        const status = getCustomerCardStatus(phone);
+        const code = state.customerCodes?.[phone] || '';
+        const boxClass = status === 'red'
+          ? 'bg-rose-50 border-rose-200'
+          : status === 'yellow'
+            ? 'bg-amber-50 border-amber-200'
+            : 'bg-slate-50 border-slate-100';
+        const statusBadge = status === 'red'
+          ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-200 text-rose-900">🟥 Kırmızı Kart</span>`
+          : status === 'yellow'
+            ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">🟨 Sarı Kart</span>`
+            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✓ Temiz</span>`;
+
+        return `
+          <div class="p-2.5 rounded-xl border ${boxClass} text-xs space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <div class="font-bold text-slate-900">${phone} ${code ? `<span class="text-slate-500 font-semibold">(${code})</span>` : ''}</div>
+              ${statusBadge}
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${status !== 'none'
+                ? `<button type="button" onclick="setCustomerCardStatus('${phone}', 'none')" class="btn-tap flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[11px]">✓ Kartı Kaldır / Kısıtı Aç</button>`
+                : ''
+              }
+              ${status !== 'yellow'
+                ? `<button type="button" onclick="setCustomerCardStatus('${phone}', 'yellow')" class="btn-tap py-1.5 px-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-[11px]">Sarı Kart Ver</button>`
+                : ''
+              }
+              ${status !== 'red'
+                ? `<button type="button" onclick="setCustomerCardStatus('${phone}', 'red')" class="btn-tap py-1.5 px-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px]">Kırmızı Kart Ver</button>`
+                : ''
+              }
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function updatePinResetNotice(phone, message, alreadyRequested = false) {
       const box = document.getElementById('pinResetNoticeBox');
       const text = document.getElementById('pinResetNoticeText');
@@ -1131,6 +1334,7 @@
         if (authBtn) authBtn.textContent = 'Giriş Yap';
         storeAddr.classList.remove('hidden');
       }
+      sendPresenceHeartbeat();
       renderAll();
     }
 
@@ -1163,6 +1367,7 @@
         if (btnMagaza) btnMagaza.className = 'btn-tap py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-white/95 hover:bg-white/10 transition';
         if (title) title.textContent = 'Canlı Mezat Ürünleri';
       }
+      sendPresenceHeartbeat();
       renderAll();
     }
 
@@ -1763,12 +1968,18 @@
         if (!isAdmin && session?.role === 'customer') {
           const cardStatus = getCustomerCardStatus(session.phone);
           if (cardStatus === 'red') {
-            cardBanner.className = 'rounded-2xl p-3.5 text-xs sm:text-sm font-bold shadow bg-rose-100 border border-rose-300 text-rose-900';
-            cardBanner.textContent = '🟥 Kırmızı Kart: Ödenmeyen sipariş nedeniyle alım yetkiniz kısıtlanmıştır. Lütfen yönetici ile iletişime geçin.';
+            const custWaText = encodeURIComponent(`Merhaba, ${session.phone} numaralı hesabımdaki alım kısıtı hakkında bilgi almak / kısıtı açtırmak istiyorum.`);
+            cardBanner.className = 'rounded-2xl p-3 text-xs font-medium shadow-sm bg-rose-50/95 border border-rose-200/80 text-rose-800 flex flex-wrap items-center justify-between gap-2';
+            cardBanner.innerHTML = `
+              <span>ℹ️ Hesabınızda geçici alım kısıtı bulunuyor. Ürünleri inceleyebilirsiniz.</span>
+              <a href="https://wa.me/905315057556?text=${custWaText}" target="_blank" rel="noopener noreferrer" class="btn-tap shrink-0 px-2.5 py-1 rounded-lg bg-rose-600/90 hover:bg-rose-700 text-white text-[11px] font-bold">
+                💬 Yöneticiye Yaz
+              </a>
+            `;
             cardBanner.classList.remove('hidden');
           } else if (cardStatus === 'yellow') {
-            cardBanner.className = 'rounded-2xl p-3.5 text-xs sm:text-sm font-bold shadow bg-amber-100 border border-amber-300 text-amber-900';
-            cardBanner.textContent = '🟨 Sarı Kart Uyarısı: Önceki siparişinizde ödeme gecikmesi yaşandı. Sonraki ihlalde kırmızı kart uygulanır.';
+            cardBanner.className = 'rounded-2xl p-3 text-xs font-medium shadow-sm bg-amber-50/95 border border-amber-200/80 text-amber-900';
+            cardBanner.textContent = 'ℹ️ Hesabınızda ödeme gecikmesi kaynaklı sarı kart uyarısı bulunmaktadır.';
             cardBanner.classList.remove('hidden');
           } else {
             cardBanner.classList.add('hidden');
@@ -1882,6 +2093,8 @@
       }
 
       renderCustomerSummary();
+      renderActiveUsersList();
+      renderCustomerCardsManager();
 
       const pinReqList = document.getElementById('adminPinResetList');
       const pinBadge = document.getElementById('pinResetCountBadge');
@@ -2044,12 +2257,24 @@
       }, { passive: true });
     }
 
+    window.addEventListener('beforeunload', () => {
+      try {
+        PRESENCE_COL_REF.doc(visitorId).delete().catch(() => {});
+      } catch (e) {}
+    });
+
     window.addEventListener('DOMContentLoaded', async () => {
       generateBrandIcons();
       initPullToRefresh();
       state = await loadState();
       listenRealtimeState();
-      setInterval(updateOrderCountdowns, 1000);
+      listenPresence();
+      setInterval(() => {
+        updateOrderCountdowns();
+        renderActiveUsersList();
+      }, 1000);
+      if (presenceInterval) clearInterval(presenceInterval);
+      presenceInterval = setInterval(sendPresenceHeartbeat, 25000);
       try {
         const saved = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
         if (saved) {
