@@ -769,6 +769,8 @@
       const custActive = active.filter(u => u.role === 'customer');
       const guestActive = active.filter(u => u.role !== 'customer');
       badge.textContent = `${active.length} aktif (${custActive.length} müşteri, ${guestActive.length} misafir)`;
+      const gridBadgeActive = document.getElementById('gridBadgeActive');
+      if (gridBadgeActive) gridBadgeActive.textContent = String(active.length);
 
       if (!active.length) {
         list.innerHTML = `<p class="text-xs text-slate-500">Şu an uygulamada aktif bakan kullanıcı yok.</p>`;
