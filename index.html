@@ -197,6 +197,9 @@
   <!-- Bildirim Kutusu -->
   <div id="toastBox" class="toast hidden"></div>
 
+  <!-- Gerçek Sesli Karşılama Dosyası (iPhone Safari uyumlu görünmez video oynatıcı) -->
+  <video id="welcomeAudio" src="/hosgeldin.mp4" preload="auto" playsinline webkit-playsinline style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;"></video>
+
   <!-- Yönetici Ürün Detay & Düzenleme Modalı -->
   <div id="editProductModal" class="order-confirm-backdrop hidden" role="dialog" aria-modal="true" aria-label="Ürün Detay ve Düzenleme">
     <div class="w-full max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-3xl shadow-2xl p-5 space-y-4 border border-emerald-200">
@@ -2531,6 +2534,7 @@
 
     window.addEventListener('DOMContentLoaded', async () => {
       initPullToRefresh();
+      initWelcomeAudio();
       try {
         const params = new URLSearchParams(window.location.search);
         const urunParam = params.get('urun');
@@ -2552,6 +2556,42 @@
       } catch (e) {}
       enterApp();
     });
+
+    // İlk kullanıcı etkileşiminde /hosgeldin.mp4 sesini 1 kez çalar
+    function initWelcomeAudio() {
+      let played = false;
+      const tryPlay = () => {
+        if (played) return;
+        const media = document.getElementById('welcomeAudio');
+        if (!media) return;
+        try {
+          media.muted = false;
+          media.volume = 1;
+        } catch (e) {}
+        const playPromise = media.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(() => {
+              played = true;
+              cleanup();
+            })
+            .catch(() => {
+              // Tarayıcı henüz izin vermediyse bir sonraki dokunuşta tekrar dener
+            });
+        } else {
+          played = true;
+          cleanup();
+        }
+      };
+      const cleanup = () => {
+        document.removeEventListener('pointerdown', tryPlay, true);
+        document.removeEventListener('touchend', tryPlay, true);
+        document.removeEventListener('click', tryPlay, true);
+      };
+      document.addEventListener('pointerdown', tryPlay, true);
+      document.addEventListener('touchend', tryPlay, true);
+      document.addEventListener('click', tryPlay, true);
+    }
   </script>
 </body>
 </html>
