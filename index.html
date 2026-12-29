@@ -198,7 +198,7 @@
   <div id="toastBox" class="toast hidden"></div>
 
   <!-- Gerçek Sesli Karşılama Dosyası (iPhone Safari uyumlu görünmez video oynatıcı) -->
-  <video id="welcomeAudio" src="/hosgeldin.mp4.MOV" preload="auto" playsinline webkit-playsinline style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;"></video>
+  <video id="welcomeAudio" src="/hosgeldin.MOV" preload="auto" playsinline webkit-playsinline style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;"></video>
 
   <!-- Yönetici Ürün Detay & Düzenleme Modalı -->
   <div id="editProductModal" class="order-confirm-backdrop hidden" role="dialog" aria-modal="true" aria-label="Ürün Detay ve Düzenleme">
@@ -2557,7 +2557,7 @@
       enterApp();
     });
 
-    // İlk kullanıcı etkileşiminde /hosgeldin.mp4.MOV sesini 1 kez çalar
+    // İlk kullanıcı etkileşiminde /hosgeldin.MOV sesini 1 kez çalar
     function initWelcomeAudio() {
       let played = false;
       const tryPlay = () => {
