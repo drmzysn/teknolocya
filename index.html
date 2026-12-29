@@ -286,7 +286,13 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1.5">4 Haneli PIN</label>
-            <input type="password" name="pin" required maxlength="4" inputmode="numeric" pattern="[0-9]{4}" placeholder="••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-base tracking-widest" />
+            <div class="relative">
+              <input type="password" id="customerPinInput" name="pin" required maxlength="4" inputmode="numeric" pattern="[0-9]{4}" placeholder="••••" class="w-full px-4 py-3 pr-12 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-600 text-base tracking-widest" />
+              <button type="button" onclick="togglePasswordVisibility('customerPinInput', this)" aria-label="PIN Göster / Gizle" class="btn-tap absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:text-emerald-700 hover:bg-slate-100">
+                <svg class="eye-open w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-closed w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M3 3l18 18"/></svg>
+              </button>
+            </div>
             <p class="text-[11px] text-slate-500 mt-1">İlk girişte belirlediğiniz 4 haneli PIN sabitlenir.</p>
           </div>
           <label class="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer">
@@ -311,7 +317,13 @@
         <form id="adminLoginForm" onsubmit="handleAdminLogin(event)" class="space-y-4 hidden">
           <div>
             <label class="block text-xs font-bold text-slate-600 uppercase tracking-wide mb-1.5">Yönetici Şifresi</label>
-            <input type="password" name="password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-600 text-base" />
+            <div class="relative">
+              <input type="password" id="adminPassInput" name="password" required placeholder="••••••••" class="w-full px-4 py-3 pr-12 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-amber-600 text-base" />
+              <button type="button" onclick="togglePasswordVisibility('adminPassInput', this)" aria-label="Şifre Göster / Gizle" class="btn-tap absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-slate-500 hover:text-amber-700 hover:bg-slate-100">
+                <svg class="eye-open w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/><circle cx="12" cy="12" r="3"/></svg>
+                <svg class="eye-closed w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M3 3l18 18"/></svg>
+              </button>
+            </div>
           </div>
           <label class="flex items-start gap-2.5 text-xs text-slate-600 cursor-pointer">
             <input type="checkbox" name="remember" class="mt-0.5 rounded border-slate-300 text-amber-600 focus:ring-amber-600" />
@@ -1140,6 +1152,16 @@
         tabAdm.className = 'btn-tap py-2.5 text-sm font-bold rounded-lg text-slate-600 transition';
         addrCard.classList.remove('hidden');
       }
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      playClickSound();
+      const input = document.getElementById(inputId);
+      if (!input || !btn) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      btn.querySelector('.eye-open')?.classList.toggle('hidden', isHidden);
+      btn.querySelector('.eye-closed')?.classList.toggle('hidden', !isHidden);
     }
 
     function getOrCreateCustomerCode(phone) {
