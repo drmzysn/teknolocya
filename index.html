@@ -700,7 +700,7 @@
     const ADMIN_PASS = 'Migi202677.';
     const APP_DOC_REF = db.collection('app').doc('state');
     const PRESENCE_COL_REF = db.collection('presence');
-    const ACTIVE_WINDOW_MS = 90 * 1000;
+    const ACTIVE_WINDOW_MS = 6 * 1000;
     const PAYMENT_TIMEOUT_MS = 30 * 60 * 1000;
     const CARD_PICKUP_TIMEOUT_MS = 4 * 24 * 60 * 60 * 1000;
 
@@ -727,6 +727,11 @@
 
     function sendPresenceHeartbeat() {
       try {
+        if (session?.role === 'admin') {
+          PRESENCE_COL_REF.doc(visitorId).delete().catch(() => {});
+          return;
+        }
+        if (document.hidden) return;
         const role = session?.role || 'guest';
         const phone = session?.role === 'customer' ? session.phone : '';
         const customerCode = phone ? getOrCreateCustomerCode(phone) : '';
@@ -2404,6 +2409,22 @@
       } catch (e) {}
     });
 
+    window.addEventListener('pagehide', () => {
+      try {
+        PRESENCE_COL_REF.doc(visitorId).delete().catch(() => {});
+      } catch (e) {}
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      try {
+        if (document.hidden) {
+          PRESENCE_COL_REF.doc(visitorId).delete().catch(() => {});
+        } else {
+          sendPresenceHeartbeat();
+        }
+      } catch (e) {}
+    });
+
     window.addEventListener('DOMContentLoaded', async () => {
       initPullToRefresh();
       try {
@@ -2419,12 +2440,11 @@
         renderActiveUsersList();
       }, 1000);
       if (presenceInterval) clearInterval(presenceInterval);
-      presenceInterval = setInterval(sendPresenceHeartbeat, 25000);
+      presenceInterval = setInterval(sendPresenceHeartbeat, 3000);
+
       try {
-        const saved = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
-        if (saved) {
-          session = JSON.parse(saved);
-        }
+        const saved = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY);
+        if (saved) session = JSON.parse(saved);
       } catch (e) {}
       enterApp();
     });
