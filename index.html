@@ -230,7 +230,7 @@
   </div>
 
   <!-- GİRİŞ EKRANI -->
-  <div id="loginScreen" class="flex-1 flex items-center justify-center p-4">
+  <div id="loginScreen" class="hidden flex-1 flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-white/20">
       <div class="brand-gradient p-6 text-center text-white">
         <div class="w-20 h-20 mx-auto rounded-2xl shadow-lg flex items-center justify-center bg-black/20 backdrop-blur-sm border border-white/25 mb-3">
@@ -400,8 +400,74 @@
       <!-- YÖNETİCİ PANELİ -->
       <section id="adminPanel" class="hidden space-y-4">
 
+        <!-- Kutucuklu Yönetici Ana Menüsü (1 Büyük + 8 Küçük) -->
+        <div id="adminHomeGrid" class="space-y-3">
+          <button type="button" onclick="openAdminSection('addProduct')" class="btn-tap w-full rounded-3xl brand-gradient text-white shadow-xl p-6 flex flex-col items-center justify-center gap-2 border border-white/25 min-h-[140px]">
+            <span class="w-14 h-14 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center text-3xl font-black">+</span>
+            <span class="text-lg font-extrabold tracking-tight">Yeni Ürün Ekle</span>
+            <span class="text-xs text-white/85 font-medium">Canlı mezat veya sabit mağazaya hemen ürün yayınla</span>
+          </button>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <button type="button" onclick="openAdminSection('activeUsers')" class="btn-tap bg-white rounded-2xl shadow-md p-3.5 flex flex-col items-center justify-center gap-1.5 border border-emerald-200 min-h-[104px]">
+              <span class="text-2xl">🟢</span>
+              <span class="text-xs font-extrabold text-slate-900">Aktif</span>
+              <span id="gridBadgeActive" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0</span>
+            </button>
+
+            <button type="button" onclick="openAdminSection('orders')" class="btn-tap bg-white rounded-2xl shadow-md p-3.5 flex flex-col items-center justify-center gap-1.5 border border-amber-200 min-h-[104px]">
+              <span class="text-2xl">📦</span>
+              <span class="text-xs font-extrabold text-slate-900">Sipariş</span>
+              <span id="gridBadgeOrders" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0</span>
+            </button>
+
+            <button type="button" onclick="openAdminSection('products')" class="btn-tap bg-white rounded-2xl shadow-md p-3.5 flex flex-col items-center justify-center gap-1.5 border border-slate-200 min-h-[104px]">
+              <span class="text-2xl">🛍️</span>
+              <span class="text-xs font-extrabold text-slate-900">Ürünler</span>
+              <span id="gridBadgeProducts" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-800">0</span>
+            </button>
+
+            <button type="button" onclick="openAdminSection('cards')" class="btn-tap bg-white rounded-2xl shadow-md p-3.5 flex flex-col items-center justify-center gap-1.5 border border-rose-200 min-h-[104px]">
+              <span class="text-2xl">🟨🟥</span>
+              <span class="text-xs font-extrabold text-slate-900">Sarı/Kırmızı Kart</span>
+              <span id="gridBadgeCards" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">0</span>
+            </button>
+
+            <button type="button" onclick="openAdminSection('schedule')" class="btn-tap bg-white rounded-2xl shadow-md p-3.5 flex flex-col items-center justify-center gap-1.5 border border-emerald-200 min-h-[104px]">
+              <span class="text-2xl">🕒</span>
+              <span class="text-xs font-extrabold text-slate-900">Saatler</span>
+              <span id="gridBadgeSchedule" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Ayar</span>
+            </button>
+
+            <button type="button" onclick="openAdminSection('pins')" class="btn-tap bg-white rounded-2xl shadow-md p-3.5 flex flex-col items-center justify-center gap-1.5 border border-amber-200 min-h-[104px]">
+              <span class="text-2xl">🔑</span>
+              <span class="text-xs font-extrabold text-slate-900">PIN</span>
+              <span id="gridBadgePins" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0</span>
+            </button>
+
+            <button type="button" onclick="toggleAdminView()" class="btn-tap bg-white rounded-2xl shadow-md p-3.5 flex flex-col items-center justify-center gap-1.5 border border-sky-200 min-h-[104px]">
+              <span class="text-2xl">👁️</span>
+              <span class="text-xs font-extrabold text-slate-900">Vitrin</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">Önizle</span>
+            </button>
+
+            <button type="button" onclick="openAdminSection('reset')" class="btn-tap bg-white rounded-2xl shadow-md p-3.5 flex flex-col items-center justify-center gap-1.5 border border-slate-200 min-h-[104px]">
+              <span class="text-2xl">🧹</span>
+              <span class="text-xs font-extrabold text-slate-900">Sıfırla</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Temizle</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Alt Bölüm Geri Dönüş Çubuğu -->
+        <div id="adminBackBar" class="hidden">
+          <button type="button" onclick="openAdminSection('home')" class="btn-tap w-full py-2.5 px-4 rounded-xl bg-white/95 hover:bg-white text-emerald-800 font-extrabold text-sm shadow flex items-center justify-center gap-2 border border-emerald-200">
+            ‹ Yönetici Menüsüne Dön
+          </button>
+        </div>
+
         <!-- CANLI AKTİF KULLANICILAR (WHATSAPP GİBİ ÇEVRİMİÇİ LİSTE) -->
-        <div class="bg-white rounded-2xl shadow-lg p-4 sm:p-5 space-y-3 border border-emerald-200">
+        <div id="adminSec_activeUsers" class="hidden bg-white rounded-2xl shadow-lg p-4 sm:p-5 space-y-3 border border-emerald-200">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -416,7 +482,7 @@
         </div>
 
         <!-- MÜŞTERİ KART & KISIT YÖNETİMİ (MANUEL AÇMA / KALDIRMA) -->
-        <div class="bg-white rounded-2xl shadow-lg p-4 sm:p-5 space-y-3 border border-amber-200">
+        <div id="adminSec_cards" class="hidden bg-white rounded-2xl shadow-lg p-4 sm:p-5 space-y-3 border border-amber-200">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-base font-extrabold text-slate-900">🟨🟥 Müşteri Kart & Kısıt Yönetimi</h2>
             <span id="restrictedCountBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">0 kısıtlı</span>
@@ -427,7 +493,7 @@
           <div id="adminCustomerCardsList" class="space-y-2"></div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-lg p-4 sm:p-5 space-y-3 border border-emerald-100">
+        <div id="adminSec_schedule" class="hidden bg-white rounded-2xl shadow-lg p-4 sm:p-5 space-y-3 border border-emerald-100">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-base font-extrabold text-slate-900">🕒 Mezat Saat Ayarları</h2>
             <span id="adminAuctionStatusBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">Süresiz Açık</span>
@@ -455,7 +521,7 @@
           </div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-lg p-4 sm:p-5 space-y-4">
+        <div id="adminSec_addProduct" class="hidden bg-white rounded-2xl shadow-lg p-4 sm:p-5 space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="text-base font-extrabold text-slate-900">Yeni Ürün Ekle</h2>
             <span id="cloudStatusBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Bulut Aktif</span>
@@ -516,7 +582,7 @@
           </form>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-lg p-4 space-y-3">
+        <div id="adminSec_pins" class="hidden bg-white rounded-2xl shadow-lg p-4 space-y-3">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-extrabold text-slate-900">PIN Sıfırlama İstekleri</h3>
             <span id="pinResetCountBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">0</span>
@@ -524,12 +590,12 @@
           <div id="adminPinResetList" class="space-y-2"></div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-lg p-4 space-y-3">
+        <div id="adminSec_products" class="hidden bg-white rounded-2xl shadow-lg p-4 space-y-3">
           <h3 class="text-sm font-extrabold text-slate-900">Yayındaki Ürünler</h3>
           <div id="adminProductList" class="space-y-2"></div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-lg p-4 space-y-3">
+        <div id="adminSec_orders" class="hidden bg-white rounded-2xl shadow-lg p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm font-extrabold text-slate-900">Gelen Siparişler (Ödeme Takibi)</h3>
             <button type="button" id="enableAlertsBtn" onclick="enableAdminAlerts()" class="btn-tap px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-800 text-[11px] font-bold">
@@ -537,6 +603,21 @@
             </button>
           </div>
           <div id="adminOrderList" class="space-y-2"></div>
+        </div>
+
+        <div id="adminSec_reset" class="hidden bg-white rounded-2xl shadow-lg p-4 sm:p-5 space-y-3 border border-rose-200">
+          <h3 class="text-base font-extrabold text-slate-900">🧹 Sıfırdan Başlat (Deneme Verilerini Temizle)</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Test amaçlı oluşturulan <strong>siparişleri, sarı/kırmızı kartları ve PIN sıfırlama isteklerini</strong> tek tıkla sıfırlayıp yönetici panelinizi temiz olarak başlatabilirsiniz.
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="resetDemoData(false)" class="btn-tap py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow">
+              🧹 Siparişleri & Kartları Sıfırla (Ürünler Kalsın)
+            </button>
+            <button type="button" onclick="resetDemoData(true)" class="btn-tap py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow">
+              ⚠️ Her Şeyi Sıfırla
+            </button>
+          </div>
         </div>
       </section>
 
@@ -878,6 +959,7 @@
     let draftMediaItems = [];
     let unsubscribeState = null;
     let adminViewingStore = false;
+    let currentAdminSection = 'home';
     let currentStoreTab = 'mezat';
     let productMediaRegistry = {};
     let productSlideIndex = {};
@@ -1343,6 +1425,41 @@
       adminViewingStore = !adminViewingStore;
       document.getElementById('toggleViewBtn').textContent = adminViewingStore ? 'Panel' : 'Vitrin';
       renderAll();
+    }
+
+    function openAdminSection(sec) {
+      playClickSound();
+      currentAdminSection = sec || 'home';
+      const grid = document.getElementById('adminHomeGrid');
+      const backBar = document.getElementById('adminBackBar');
+      const sections = ['addProduct', 'activeUsers', 'orders', 'products', 'cards', 'schedule', 'pins', 'reset'];
+      if (currentAdminSection === 'home') {
+        grid?.classList.remove('hidden');
+        backBar?.classList.add('hidden');
+        sections.forEach(s => document.getElementById('adminSec_' + s)?.classList.add('hidden'));
+      } else {
+        grid?.classList.add('hidden');
+        backBar?.classList.remove('hidden');
+        sections.forEach(s => {
+          document.getElementById('adminSec_' + s)?.classList.toggle('hidden', s !== currentAdminSection);
+        });
+      }
+    }
+
+    async function resetDemoData(clearProducts) {
+      playClickSound();
+      if (session?.role !== 'admin') return;
+      state.orders = [];
+      state.customerCards = {};
+      state.pinResetRequests = [];
+      if (clearProducts) {
+        state.products = [];
+      }
+      const ok = await saveState();
+      if (ok) {
+        renderAll();
+        showToast(clearProducts ? 'Tüm deneme verileri temizlendi!' : 'Siparişler, kartlar ve PIN istekleri sıfırlandı!');
+      }
     }
 
     function logout() {
@@ -2009,6 +2126,24 @@
       if (totalOrderBadge) {
         totalOrderBadge.classList.toggle('hidden', !isAdmin);
         totalOrderBadge.textContent = `Toplam Sipariş: ${state.orders.length}`;
+      }
+
+      const gOrders = document.getElementById('gridBadgeOrders');
+      const gProducts = document.getElementById('gridBadgeProducts');
+      const gCards = document.getElementById('gridBadgeCards');
+      const gPins = document.getElementById('gridBadgePins');
+      if (gOrders) gOrders.textContent = String((state.orders || []).length);
+      if (gProducts) gProducts.textContent = String((state.products || []).length);
+      if (gCards) {
+        const cardCount = Object.values(state.customerCards || {}).filter(v => v === 'yellow' || v === 'red').length;
+        gCards.textContent = String(cardCount);
+      }
+      if (gPins) {
+        const pendingPins = (state.pinResetRequests || []).filter(r => r.status === 'pending').length;
+        gPins.textContent = String(pendingPins);
+      }
+      if (showAdminPanel) {
+        openAdminSection(currentAdminSection);
       }
 
       const grid = document.getElementById('productGrid');
