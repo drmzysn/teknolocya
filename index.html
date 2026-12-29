@@ -200,6 +200,28 @@
   <!-- Gerçek Sesli Karşılama Dosyası (iPhone Safari uyumlu görünmez video oynatıcı) -->
   <video id="welcomeAudio" src="/hosgeldin.MOV" preload="auto" playsinline webkit-playsinline style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;"></video>
 
+  <!-- Çift Onaylı Sıfırlama Güvenlik Modalı -->
+  <div id="resetConfirmModal" class="order-confirm-backdrop hidden" role="dialog" aria-modal="true" aria-label="Sıfırlama Onayı">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-5 text-center space-y-3 border-2 border-rose-200">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center text-3xl font-black">
+        ⚠️
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-900">Emin misiniz?</h3>
+      <p id="resetConfirmDesc" class="text-xs sm:text-sm text-slate-700 font-semibold leading-relaxed"></p>
+      <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] font-bold text-emerald-800">
+        🛡️ Sabit Mağaza ürünleri korumalıdır; sıfırlama işleminde ASLA silinmez.
+      </div>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="closeResetConfirmModal()" class="btn-tap py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm">
+          Vazgeç
+        </button>
+        <button type="button" id="confirmResetBtn" onclick="executeConfirmedReset()" class="btn-tap py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow">
+          Evet, Sıfırla
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Yönetici Ürün Detay & Düzenleme Modalı -->
   <div id="editProductModal" class="order-confirm-backdrop hidden" role="dialog" aria-modal="true" aria-label="Ürün Detay ve Düzenleme">
     <div class="w-full max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-3xl shadow-2xl p-5 space-y-4 border border-emerald-200">
@@ -500,7 +522,6 @@
       <!-- YÖNETİCİ PANELİ -->
       <section id="adminPanel" class="hidden space-y-4">
 
-        <!-- Kutucuklu Yönetici Ana Menüsü (1 Büyük + 8 Küçük) -->
         <!-- Kutucuklu Yönetici Ana Menüsü (2 Büyük Dikdörtgen + 6 Küçük Kutu) -->
         <div id="adminHomeGrid" class="space-y-3">
           <button type="button" onclick="openAdminSection('addProduct')" class="btn-tap w-full rounded-3xl brand-gradient text-white shadow-xl p-6 flex flex-col items-center justify-center gap-2 border border-white/25 min-h-[145px]">
@@ -566,7 +587,7 @@
           </button>
         </div>
 
-        <!-- CANLI AKTİF KULLANICILAR (WHATSAPP GİBİ ÇEVRİMİÇİ LİSTE) -->
+        <!-- CANLI AKTİF KULLANICILAR -->
         <div id="adminSec_activeUsers" class="hidden bg-white rounded-2xl shadow-lg p-4 sm:p-5 space-y-3 border border-emerald-200">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
@@ -581,7 +602,7 @@
           <div id="adminActiveUsersList" class="space-y-2"></div>
         </div>
 
-        <!-- MÜŞTERİ KART & KISIT YÖNETİMİ (MANUEL AÇMA / KALDIRMA) -->
+        <!-- MÜŞTERİ KART & KISIT YÖNETİMİ -->
         <div id="adminSec_cards" class="hidden bg-white rounded-2xl shadow-lg p-4 sm:p-5 space-y-3 border border-amber-200">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-base font-extrabold text-slate-900">🟨🟥 Müşteri Kart & Kısıt Yönetimi</h2>
@@ -728,14 +749,14 @@
         <div id="adminSec_reset" class="hidden bg-white rounded-2xl shadow-lg p-4 sm:p-5 space-y-3 border border-rose-200">
           <h3 class="text-base font-extrabold text-slate-900">🧹 Sıfırdan Başlat (Deneme Verilerini Temizle)</h3>
           <p class="text-xs text-slate-600 leading-relaxed">
-            Test amaçlı oluşturulan <strong>siparişleri, sarı/kırmızı kartları ve PIN sıfırlama isteklerini</strong> tek tıkla sıfırlayıp yönetici panelinizi temiz olarak başlatabilirsiniz.
+            Test amaçlı oluşturulan <strong>siparişleri, sarı/kırmızı kartları ve PIN sıfırlama isteklerini</strong> sıfırlayabilirsiniz. Güvenlik için <strong>"Emin misiniz?"</strong> onayı sorulur ve <strong>Sabit Mağaza ürünleri ASLA silinmez</strong>.
           </p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
             <button type="button" onclick="resetDemoData(false)" class="btn-tap py-2.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow">
               🧹 Siparişleri & Kartları Sıfırla (Ürünler Kalsın)
             </button>
             <button type="button" onclick="resetDemoData(true)" class="btn-tap py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow">
-              ⚠️ Her Şeyi Sıfırla
+              ⚠️ Her Şeyi Sıfırla (Canlı Mezat)
             </button>
           </div>
         </div>
@@ -746,13 +767,26 @@
         <div id="customerCardBanner" class="hidden rounded-2xl p-3.5 text-xs sm:text-sm font-bold shadow"></div>
         <div id="auctionStatusBanner" class="hidden rounded-2xl p-3.5 text-xs sm:text-sm font-bold shadow text-center"></div>
 
+        <!-- Müşteri Bildirim Kutusu (Sadece Müşteri / Misafir Vitrininde Görünür) -->
+        <div id="customerNotifyCard" class="hidden bg-white/95 rounded-2xl shadow-md p-3.5 flex items-center justify-between gap-3 border border-emerald-200">
+          <div class="min-w-0">
+            <div class="text-xs sm:text-sm font-extrabold text-slate-900">🔔 Yeni Ürün Bildirimleri</div>
+            <div id="customerNotifyDesc" class="text-[11px] text-slate-600 font-medium">Bildirimleri açın, yeni ürünlerden sesli uyarıyla anında haberdar olun.</div>
+          </div>
+          <button type="button" id="customerNotifyToggleBtn" onclick="toggleCustomerNotifications()" class="btn-tap shrink-0 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow">
+            Bildirimleri Aç
+          </button>
+        </div>
+
         <!-- İki Sekmeli Vitrin: Canlı Mezat / Sabit Mağaza -->
         <div class="grid grid-cols-2 gap-2 bg-white/15 p-1.5 rounded-2xl backdrop-blur-sm border border-white/20">
-          <button type="button" id="storeTabMezat" onclick="switchStoreTab('mezat')" class="btn-tap py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-emerald-800 shadow transition">
+          <button type="button" id="storeTabMezat" onclick="switchStoreTab('mezat')" class="btn-tap relative py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-emerald-800 shadow transition">
             🔥 Canlı Mezat
+            <span id="badgeNewMezat" class="hidden ml-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[11px] font-black shadow">0</span>
           </button>
-          <button type="button" id="storeTabMagaza" onclick="switchStoreTab('magaza')" class="btn-tap py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-white/95 hover:bg-white/10 transition">
+          <button type="button" id="storeTabMagaza" onclick="switchStoreTab('magaza')" class="btn-tap relative py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-white/95 hover:bg-white/10 transition">
             🛍️ Sabit Mağaza
+            <span id="badgeNewMagaza" class="hidden ml-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[11px] font-black shadow">0</span>
           </button>
         </div>
 
@@ -808,6 +842,8 @@
 
     const SESSION_KEY = 'teknolocya_session_v2';
     const VISITOR_ID_KEY = 'teknolocya_visitor_id_v1';
+    const NOTIFY_PREF_KEY = 'teknolocya_notify_enabled_v1';
+    const SEEN_PRODUCTS_KEY = 'teknolocya_seen_product_ids_v1';
     const ADMIN_PASS = 'Migi202677.';
     const APP_DOC_REF = db.collection('app').doc('state');
     const PRESENCE_COL_REF = db.collection('presence');
@@ -817,6 +853,185 @@
 
     const CLOUDINARY_CLOUD_NAME = 'spjomnbo';
     const CLOUDINARY_UPLOAD_PRESET = 'teknolocya';
+
+    let pendingResetClearProducts = null;
+    let knownProductIdsInitialized = false;
+    let lastKnownProductIds = new Set();
+
+    function isCustomerNotifyEnabled() {
+      try {
+        return localStorage.getItem(NOTIFY_PREF_KEY) === '1';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function getSeenProductIds() {
+      try {
+        const raw = localStorage.getItem(SEEN_PRODUCTS_KEY);
+        if (!raw) return new Set();
+        const arr = JSON.parse(raw);
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function saveSeenProductIds(set) {
+      try {
+        localStorage.setItem(SEEN_PRODUCTS_KEY, JSON.stringify(Array.from(set)));
+      } catch (e) {}
+    }
+
+    function playNewProductAlertSound() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        [660, 880].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.12);
+          gain.gain.setValueAtTime(0.16, now + i * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.18);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.12);
+          osc.stop(now + i * 0.12 + 0.19);
+        });
+      } catch (e) {}
+    }
+
+    function updateAppBadgeCount(count) {
+      try {
+        if ('setAppBadge' in navigator) {
+          if (count > 0) {
+            navigator.setAppBadge(count).catch(() => {});
+          } else if ('clearAppBadge' in navigator) {
+            navigator.clearAppBadge().catch(() => {});
+          }
+        }
+      } catch (e) {}
+    }
+
+    function updateCustomerNotifyUI() {
+      const card = document.getElementById('customerNotifyCard');
+      const btn = document.getElementById('customerNotifyToggleBtn');
+      const desc = document.getElementById('customerNotifyDesc');
+      if (!card || !btn || !desc) return;
+      if (session?.role === 'admin') {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+      const enabled = isCustomerNotifyEnabled();
+      if (enabled) {
+        btn.textContent = 'Bildirim Açık ✓';
+        btn.className = 'btn-tap shrink-0 px-3 py-2 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-extrabold';
+        desc.textContent = 'Sesli yeni ürün bildirimleri aktif. Her yeni üründe uyarı alacaksınız.';
+      } else {
+        btn.textContent = 'Bildirimleri Aç';
+        btn.className = 'btn-tap shrink-0 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold shadow';
+        desc.textContent = 'Bildirimleri açın, yeni ürünlerden sesli uyarıyla anında haberdar olun.';
+      }
+    }
+
+    async function toggleCustomerNotifications() {
+      playClickSound();
+      const currentlyEnabled = isCustomerNotifyEnabled();
+      if (currentlyEnabled) {
+        try { localStorage.setItem(NOTIFY_PREF_KEY, '0'); } catch (e) {}
+        updateCustomerNotifyUI();
+        showToast('Sesli bildirim kapatıldı. Kırmızı ürün sayısı rozeti aktif kalacak.');
+        return;
+      }
+      try { localStorage.setItem(NOTIFY_PREF_KEY, '1'); } catch (e) {}
+      if ('Notification' in window && Notification.permission === 'default') {
+        try { await Notification.requestPermission(); } catch (e) {}
+      }
+      playNewProductAlertSound();
+      updateCustomerNotifyUI();
+      showToast('🔔 Sesli yeni ürün bildirimleri açıldı!');
+    }
+
+    function markCurrentTabProductsAsSeen() {
+      if (session?.role === 'admin') return;
+      const seen = getSeenProductIds();
+      let changed = false;
+      (state.products || []).forEach(p => {
+        const cat = p.category === 'magaza' ? 'magaza' : 'mezat';
+        if (cat === currentStoreTab && !seen.has(p.id)) {
+          seen.add(p.id);
+          changed = true;
+        }
+      });
+      if (changed) saveSeenProductIds(seen);
+      updateNewProductBadges();
+    }
+
+    function updateNewProductBadges() {
+      const bMezat = document.getElementById('badgeNewMezat');
+      const bMagaza = document.getElementById('badgeNewMagaza');
+      if (session?.role === 'admin') {
+        bMezat?.classList.add('hidden');
+        bMagaza?.classList.add('hidden');
+        updateAppBadgeCount(0);
+        return;
+      }
+      const seen = getSeenProductIds();
+      let unseenMezat = 0;
+      let unseenMagaza = 0;
+      (state.products || []).forEach(p => {
+        if (!seen.has(p.id)) {
+          if (p.category === 'magaza') unseenMagaza++;
+          else unseenMezat++;
+        }
+      });
+      if (bMezat) {
+        bMezat.textContent = String(unseenMezat);
+        bMezat.classList.toggle('hidden', unseenMezat <= 0);
+      }
+      if (bMagaza) {
+        bMagaza.textContent = String(unseenMagaza);
+        bMagaza.classList.toggle('hidden', unseenMagaza <= 0);
+      }
+      updateAppBadgeCount(unseenMezat + unseenMagaza);
+    }
+
+    function handleIncomingProductsForNotifications(products) {
+      const currentIds = new Set((products || []).map(p => p.id));
+      if (!knownProductIdsInitialized) {
+        knownProductIdsInitialized = true;
+        lastKnownProductIds = currentIds;
+        if (!localStorage.getItem(SEEN_PRODUCTS_KEY)) {
+          saveSeenProductIds(currentIds);
+        }
+        updateNewProductBadges();
+        return;
+      }
+      const newlyAdded = (products || []).filter(p => !lastKnownProductIds.has(p.id));
+      lastKnownProductIds = currentIds;
+      if (newlyAdded.length && session?.role !== 'admin') {
+        const notifyOn = isCustomerNotifyEnabled();
+        if (notifyOn) {
+          playNewProductAlertSound();
+          const first = newlyAdded[0];
+          const msg = newlyAdded.length === 1
+            ? `🆕 Yeni ürün eklendi: ${first.name}`
+            : `🆕 ${newlyAdded.length} yeni ürün eklendi!`;
+          showToast(msg);
+          if ('Notification' in window && Notification.permission === 'granted') {
+            try {
+              new Notification('TEKNOLOCYAİLESİ', { body: msg, icon: '/IMG_7729.png' });
+            } catch (e) {}
+          }
+        }
+      }
+      updateNewProductBadges();
+    }
 
     function getVisitorId() {
       try {
@@ -960,6 +1175,7 @@
           (doc) => {
             if (doc.exists) {
               state = { ...defaultState(), ...doc.data() };
+              handleIncomingProductsForNotifications(state.products);
               renderAll();
             }
           },
@@ -1255,6 +1471,8 @@
       }
 
       sendPresenceHeartbeat();
+      updateCustomerNotifyUI();
+      updateNewProductBadges();
       renderAll();
     }
 
@@ -1556,14 +1774,15 @@
       const btnMagaza = document.getElementById('storeTabMagaza');
       const title = document.getElementById('storeSectionTitle');
       if (currentStoreTab === 'magaza') {
-        if (btnMagaza) btnMagaza.className = 'btn-tap py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-emerald-800 shadow transition';
-        if (btnMezat) btnMezat.className = 'btn-tap py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-white/95 hover:bg-white/10 transition';
+        if (btnMagaza) btnMagaza.className = 'btn-tap relative py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-emerald-800 shadow transition';
+        if (btnMezat) btnMezat.className = 'btn-tap relative py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-white/95 hover:bg-white/10 transition';
         if (title) title.textContent = 'Sabit Mağaza Ürünleri';
       } else {
-        if (btnMezat) btnMezat.className = 'btn-tap py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-emerald-800 shadow transition';
-        if (btnMagaza) btnMagaza.className = 'btn-tap py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-white/95 hover:bg-white/10 transition';
+        if (btnMezat) btnMezat.className = 'btn-tap relative py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-emerald-800 shadow transition';
+        if (btnMagaza) btnMagaza.className = 'btn-tap relative py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-white/95 hover:bg-white/10 transition';
         if (title) title.textContent = 'Canlı Mezat Ürünleri';
       }
+      markCurrentTabProductsAsSeen();
       sendPresenceHeartbeat();
       renderAll();
     }
@@ -1595,19 +1814,48 @@
       }
     }
 
-    async function resetDemoData(clearProducts) {
+    // Çift onaylı sıfırlama — Sabit Mağaza ürünleri ASLA silinmez
+    function resetDemoData(clearMezatProducts) {
       playClickSound();
       if (session?.role !== 'admin') return;
+      pendingResetClearProducts = Boolean(clearMezatProducts);
+      const modal = document.getElementById('resetConfirmModal');
+      const desc = document.getElementById('resetConfirmDesc');
+      if (desc) {
+        desc.textContent = pendingResetClearProducts
+          ? 'Siparişler, sarı/kırmızı kartlar, PIN istekleri ve CANLI MEZAT ürünleri silinecek. Bu işlemden emin misiniz?'
+          : 'Tüm siparişler, sarı/kırmızı kartlar ve PIN istekleri sıfırlanacak (ürünler kalacak). Emin misiniz?';
+      }
+      modal?.classList.remove('hidden');
+    }
+
+    function closeResetConfirmModal() {
+      playClickSound();
+      pendingResetClearProducts = null;
+      document.getElementById('resetConfirmModal')?.classList.add('hidden');
+    }
+
+    async function executeConfirmedReset() {
+      playClickSound();
+      if (session?.role !== 'admin' || pendingResetClearProducts === null) return;
+      const clearMezat = pendingResetClearProducts;
+      closeResetConfirmModal();
+
       state.orders = [];
       state.customerCards = {};
       state.pinResetRequests = [];
-      if (clearProducts) {
-        state.products = [];
+      if (clearMezat) {
+        // Sadece Canlı Mezat ürünlerini sil; Sabit Mağaza ('magaza') ürünlerini koru
+        state.products = (state.products || []).filter(p => p.category === 'magaza');
       }
       const ok = await saveState();
       if (ok) {
         renderAll();
-        showToast(clearProducts ? 'Tüm deneme verileri temizlendi!' : 'Siparişler, kartlar ve PIN istekleri sıfırlandı!');
+        showToast(
+          clearMezat
+            ? 'Canlı mezat ürünleri ve siparişler sıfırlandı! Sabit mağaza ürünleri korundu.'
+            : 'Siparişler, kartlar ve PIN istekleri sıfırlandı!'
+        );
       }
     }
 
@@ -2676,6 +2924,8 @@
         }).join('');
         updateOrderCountdowns();
       }
+      updateCustomerNotifyUI();
+      updateNewProductBadges();
       focusProductFromUrlIfNeeded();
     }
 
@@ -2728,6 +2978,7 @@
           ptrText.textContent = 'Yenileniyor...';
           try {
             state = await loadState();
+            handleIncomingProductsForNotifications(state.products);
             renderAll();
           } catch (err) {
             console.warn('Refresh error:', err);
@@ -2776,6 +3027,7 @@
         if (urunParam) pendingFocusProductId = urunParam;
       } catch (e) {}
       state = await loadState();
+      handleIncomingProductsForNotifications(state.products);
       listenRealtimeState();
       listenPresence();
       setInterval(() => {
