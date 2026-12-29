@@ -220,9 +220,22 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Yayın Bölümü</label>
-          <select id="editProdCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          <select id="editProdCategory" onchange="toggleSubCategoryField('edit')" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600">
             <option value="mezat">🔥 Canlı Mezat Ürünü</option>
             <option value="magaza">🛍️ Sabit Mağaza Ürünü</option>
+          </select>
+        </div>
+        <div id="editProdSubCategoryWrap" class="hidden">
+          <label class="block text-xs font-bold text-slate-600 mb-1">Mağaza Vitrini (Kategori)</label>
+          <select id="editProdSubCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <option value="kamp">🏕️ Kamp / Outdoor Vitrini</option>
+            <option value="elektronik">🔌 Elektronik Vitrini</option>
+            <option value="caki">🔪 Çakı / Bıçak Vitrini</option>
+            <option value="hirdavat">🛠️ Hırdavat Vitrini</option>
+            <option value="zuccaciye">🍽️ Züccaciye Vitrini</option>
+            <option value="hediyelik">🎁 Hediyelik Eşya Vitrini</option>
+            <option value="aksesuar">⌚ Aksesuar Vitrini</option>
+            <option value="giyim">👟 Giyim / Ayakkabı Vitrini</option>
           </select>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
@@ -243,6 +256,28 @@
           <label class="block text-xs font-bold text-slate-600 mb-1">Açıklama</label>
           <textarea id="editProdDesc" rows="3" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
         </div>
+
+        <!-- Renk Seçenekleri (Alfabetik) -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-bold text-slate-600">Renk Seçenekleri (Çoklu seçilebilir)</label>
+          <div id="editProdColorsContainer" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Düzenleme Ekranında Yeni Fotoğraf / Video Ekleme -->
+        <div class="p-3 rounded-xl border-2 border-dashed border-emerald-300 bg-emerald-50/60 space-y-2">
+          <div class="text-xs font-extrabold text-emerald-900">Fotoğraf ve Video Ekle (HD · Çoklu seçim)</div>
+          <input type="file" id="editMultiMediaInput" multiple accept="image/*,video/*" onchange="handleEditMultiMediaSelect(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-700 file:text-white hover:file:bg-emerald-800" />
+          <p class="text-[10px] text-slate-600">Mevcut ürünlere istediğiniz kadar yeni fotoğraf ve video ekleyebilirsiniz.</p>
+        </div>
+
+        <div id="editNewMediaPreviewBox" class="hidden space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span id="editNewMediaPreviewCount" class="font-bold text-slate-700"></span>
+            <button type="button" onclick="clearEditMediaDraft()" class="font-bold text-rose-600">Yeni Seçimleri Temizle</button>
+          </div>
+          <div id="editNewMediaPreviewList" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
         <button type="submit" id="saveEditProductBtn" class="btn-tap w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-md transition">
           Değişiklikleri Kaydet
         </button>
@@ -600,9 +635,23 @@
 
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Yayın Bölümü</label>
-              <select name="category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              <select name="category" id="addProdCategory" onchange="toggleSubCategoryField('add')" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600">
                 <option value="mezat">🔥 Canlı Mezat Ürünü</option>
                 <option value="magaza">🛍️ Sabit Mağaza Ürünü (Sürekli Satış)</option>
+              </select>
+            </div>
+
+            <div id="addProdSubCategoryWrap" class="hidden">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Mağaza Vitrini (Kategori)</label>
+              <select name="subCategory" id="addProdSubCategory" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                <option value="kamp">🏕️ Kamp / Outdoor Vitrini</option>
+                <option value="elektronik">🔌 Elektronik Vitrini</option>
+                <option value="caki">🔪 Çakı / Bıçak Vitrini</option>
+                <option value="hirdavat">🛠️ Hırdavat Vitrini</option>
+                <option value="zuccaciye">🍽️ Züccaciye Vitrini</option>
+                <option value="hediyelik">🎁 Hediyelik Eşya Vitrini</option>
+                <option value="aksesuar">⌚ Aksesuar Vitrini</option>
+                <option value="giyim">👟 Giyim / Ayakkabı Vitrini</option>
               </select>
             </div>
 
@@ -625,6 +674,12 @@
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Açıklama</label>
               <textarea name="description" rows="2" placeholder="Ürün detayları, durum, garanti vb." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+            </div>
+
+            <!-- Renk Seçenekleri (Alfabetik) -->
+            <div class="space-y-1.5">
+              <label class="block text-xs font-bold text-slate-600">Renk Seçenekleri (Çoklu seçilebilir)</label>
+              <div id="addProdColorsContainer" class="flex flex-wrap gap-1.5"></div>
             </div>
 
             <div class="p-3.5 rounded-xl border-2 border-dashed border-emerald-300 bg-emerald-50/60 space-y-2">
@@ -705,6 +760,9 @@
           <h2 id="storeSectionTitle" class="text-sm sm:text-base font-extrabold text-slate-900">Canlı Mezat Ürünleri</h2>
           <span id="totalOrderBadge" class="hidden text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">Toplam Sipariş: 0</span>
         </div>
+
+        <!-- Sabit Mağaza Alt Kategori (Vitrin) Filtresi -->
+        <div id="storeSubCategoryBar" class="hidden flex gap-1.5 overflow-x-auto pb-1 -mx-1 px-1"></div>
 
         <div id="productGrid" class="space-y-4"></div>
 
@@ -895,6 +953,25 @@
       }
     }
 
+    function listenRealtimeState() {
+      try {
+        if (unsubscribeState) unsubscribeState();
+        unsubscribeState = APP_DOC_REF.onSnapshot(
+          (doc) => {
+            if (doc.exists) {
+              state = { ...defaultState(), ...doc.data() };
+              renderAll();
+            }
+          },
+          (err) => {
+            console.warn('Realtime state listener error:', err);
+          }
+        );
+      } catch (e) {
+        console.warn('listenRealtimeState error:', e);
+      }
+    }
+
     function toDatetimeLocalValue(ms) {
       if (!ms || Number(ms) <= 0) return '';
       const d = new Date(Number(ms));
@@ -1029,206 +1106,32 @@
     let state = defaultState();
     let session = null;
     let draftMediaItems = [];
-    let unsubscribeState = null;
+    let editDraftMediaItems = [];
+    let editExistingImages = [];
+    let editExistingVideos = [];
+    let addSelectedColors = [];
+    let editSelectedColors = [];
+    let customerSelectedProductColor = {};
+    let currentStoreSubCategory = 'all';
+    let currentStoreTab = 'mezat';
     let adminViewingStore = false;
     let currentAdminSection = 'home';
-    let currentStoreTab = 'mezat';
+    let audioCtx = null;
     let productMediaRegistry = {};
     let productSlideIndex = {};
     let lightboxState = { items: [], index: 0, title: '' };
-    let lastFailedCustomerPhone = '';
     let touchSwipeStart = { x: 0, y: 0, active: false };
-    let audioCtx = null;
     let expiredAlertedOrders = new Set();
-    let pendingFocusProductId = null;
-
-    function getProductCode(p) {
-      if (!p) return '';
-      if (p.productCode) return p.productCode;
-      const digits = String(p.id || '').replace(/\D+/g, '').slice(-4) || '0000';
-      return 'TK-' + digits;
-    }
-
-    function buildProductLink(productId) {
-      try {
-        const origin = window.location.origin && window.location.origin.startsWith('http')
-          ? window.location.origin + window.location.pathname
-          : 'https://teknolocya.com/';
-        return `${origin}?urun=${encodeURIComponent(productId)}`;
-      } catch (e) {
-        return `https://teknolocya.com/?urun=${encodeURIComponent(productId)}`;
-      }
-    }
-
-    function focusProductFromUrlIfNeeded() {
-      if (!pendingFocusProductId) return;
-      const targetId = pendingFocusProductId;
-      const prod = (state.products || []).find(p => p.id === targetId);
-      if (!prod) return;
-
-      const targetCat = prod.category === 'magaza' ? 'magaza' : 'mezat';
-      if (session?.role === 'admin' && !adminViewingStore) {
-        adminViewingStore = true;
-        const tBtn = document.getElementById('toggleViewBtn');
-        if (tBtn) tBtn.textContent = 'Panel';
-      }
-      if (currentStoreTab !== targetCat) {
-        switchStoreTab(targetCat);
-      }
-
-      pendingFocusProductId = null;
-      setTimeout(() => {
-        const el = document.getElementById(`product_card_${targetId}`);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          el.classList.add('ring-4', 'ring-emerald-500');
-          setTimeout(() => el.classList.remove('ring-4', 'ring-emerald-500'), 3500);
-        }
-      }, 220);
-    }
-
-    function parseTrDateToMs(dateStr) {
-      if (!dateStr || typeof dateStr !== 'string') return 0;
-      const m = dateStr.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
-      if (!m) return 0;
-      const day = Number(m[1]);
-      const month = Number(m[2]) - 1;
-      const year = Number(m[3]);
-      const hour = Number(m[4]);
-      const min = Number(m[5]);
-      const sec = Number(m[6] || 0);
-      return new Date(year, month, day, hour, min, sec).getTime();
-    }
-
-    function getOrderExpiresAtMs(order) {
-      const cardOrder = isCardOrder(order);
-      if (cardOrder) {
-        if (order && Number(order.expiresAtMs) > 0) return Number(order.expiresAtMs);
-        const baseMs = Number(order?.createdAtMs) || parseTrDateToMs(order?.createdAt);
-        return baseMs > 0 ? baseMs + CARD_PICKUP_TIMEOUT_MS : 0;
-      }
-      const auctionEndMs = Number(state.auctionSchedule?.endMs || 0);
-      if (auctionEndMs > 0) return auctionEndMs + PAYMENT_TIMEOUT_MS;
-      if (order && Number(order.expiresAtMs) > 0) return Number(order.expiresAtMs);
-      if (order && Number(order.createdAtMs) > 0) return Number(order.createdAtMs) + PAYMENT_TIMEOUT_MS;
-      const parsed = parseTrDateToMs(order?.createdAt);
-      if (parsed > 0) return parsed + PAYMENT_TIMEOUT_MS;
-      return 0;
-    }
-
-    function playExpiredAlarmSound() {
-      try {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass) return;
-        if (!audioCtx) audioCtx = new AudioContextClass();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const now = audioCtx.currentTime;
-        [0, 0.28, 0.56].forEach((offset) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(880, now + offset);
-          gain.gain.setValueAtTime(0.22, now + offset);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.22);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + offset);
-          osc.stop(now + offset + 0.23);
-        });
-      } catch (e) {}
-    }
-
-    function triggerExpiredOrderNotification(orderNo, customerCode, item) {
-      const msg = `#${orderNo} (${customerCode || 'Müşteri'}) — ${item || 'Ürün'} için ödeme/teslim süresi doldu!`;
-      playExpiredAlarmSound();
-      if (session?.role === 'admin') {
-        showToast('⏰ ' + msg);
-      }
-      if ('Notification' in window && Notification.permission === 'granted') {
-        try {
-          new Notification('⏰ Ödeme Süresi Doldu!', {
-            body: msg,
-            tag: 'expired_order_' + orderNo,
-            renotify: true
-          });
-        } catch (e) {}
-      }
-    }
-
-    function enableAdminAlerts() {
-      playClickSound();
-      if ('Notification' in window && Notification.permission !== 'granted') {
-        Notification.requestPermission().then((perm) => {
-          const btn = document.getElementById('enableAlertsBtn');
-          if (perm === 'granted') {
-            if (btn) btn.textContent = '✓ Bildirimler Aktif';
-            showToast('Sesli ve ekran bildirimleri aktif edildi!');
-          } else {
-            showToast('Bildirim izni verilmedi. Uygulama açıkken sesli uyarı çalışır.');
-          }
-        });
-      } else {
-        const btn = document.getElementById('enableAlertsBtn');
-        if (btn) btn.textContent = '✓ Bildirimler Aktif';
-        showToast('Sesli uyarı aktif!');
-      }
-    }
-
-    function listenRealtimeState() {
-      try {
-        if (unsubscribeState) unsubscribeState();
-        unsubscribeState = APP_DOC_REF.onSnapshot(
-          (doc) => {
-            if (doc.exists) {
-              state = { ...defaultState(), ...doc.data() };
-              renderAll();
-            }
-          },
-          (err) => {
-            console.warn('Firestore listener error:', err);
-          }
-        );
-      } catch (e) {}
-    }
-
-    function switchLoginTab(tab) {
-      playClickSound();
-      const custForm = document.getElementById('customerLoginForm');
-      const admForm = document.getElementById('adminLoginForm');
-      const tabCust = document.getElementById('tabCustomer');
-      const tabAdm = document.getElementById('tabAdmin');
-      const addrCard = document.getElementById('loginAddressCard');
-
-      if (tab === 'admin') {
-        custForm.classList.add('hidden');
-        admForm.classList.remove('hidden');
-        tabAdm.className = 'btn-tap py-2.5 text-sm font-bold rounded-lg bg-white text-amber-700 shadow-sm transition';
-        tabCust.className = 'btn-tap py-2.5 text-sm font-bold rounded-lg text-slate-600 transition';
-        addrCard.classList.add('hidden');
-      } else {
-        admForm.classList.add('hidden');
-        custForm.classList.remove('hidden');
-        tabCust.className = 'btn-tap py-2.5 text-sm font-bold rounded-lg bg-white text-emerald-700 shadow-sm transition';
-        tabAdm.className = 'btn-tap py-2.5 text-sm font-bold rounded-lg text-slate-600 transition';
-        addrCard.classList.remove('hidden');
-      }
-    }
-
-    function togglePasswordVisibility(inputId, btn) {
-      playClickSound();
-      const input = document.getElementById(inputId);
-      if (!input || !btn) return;
-      const isHidden = input.type === 'password';
-      input.type = isHidden ? 'text' : 'password';
-      btn.querySelector('.eye-open')?.classList.toggle('hidden', isHidden);
-      btn.querySelector('.eye-closed')?.classList.toggle('hidden', !isHidden);
-    }
+    let pendingFocusProductId = '';
+    let focusedOnceFromUrl = false;
+    let unsubscribeState = null;
 
     function getOrCreateCustomerCode(phone) {
+      if (!phone) return '';
       if (!state.customerCodes) state.customerCodes = {};
       if (!state.customerCodes[phone]) {
-        const suffix = phone.slice(-4) || Math.floor(1000 + Math.random() * 9000);
-        state.customerCodes[phone] = 'MZT-' + suffix;
+        const suffix = String(phone).slice(-4);
+        state.customerCodes[phone] = 'M-' + suffix;
       }
       return state.customerCodes[phone];
     }
@@ -1238,24 +1141,66 @@
       return state.customerCards[phone] || 'none';
     }
 
-    async function setCustomerCardStatus(phone, status) {
+    function getProductCode(prod) {
+      if (!prod) return 'TK-0000';
+      if (prod.productCode) return prod.productCode;
+      return 'TK-' + String(prod.id || '').slice(-4).toUpperCase();
+    }
+
+    function buildProductLink(productId) {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('urun', productId);
+        return url.toString();
+      } catch (e) {
+        return `https://teknolocya.com/?urun=${encodeURIComponent(productId)}`;
+      }
+    }
+
+    function getOrderExpiresAtMs(order) {
+      if (order && order.expiresAtMs) return Number(order.expiresAtMs);
+      const created = Number(order?.createdAtMs || Date.now());
+      return created + (isCardOrder(order) ? CARD_PICKUP_TIMEOUT_MS : PAYMENT_TIMEOUT_MS);
+    }
+
+    function triggerExpiredOrderNotification(orderNo, orderCode, orderItem) {
+      showToast(`⏰ #${orderNo} (${orderCode || 'Müşteri'}) ${orderItem} ödeme süresi doldu!`);
+    }
+
+    function focusProductFromUrlIfNeeded() {
+      if (!pendingFocusProductId || focusedOnceFromUrl) return;
+      const prod = (state.products || []).find(p => p.id === pendingFocusProductId);
+      if (!prod) return;
+      const targetTab = prod.category === 'magaza' ? 'magaza' : 'mezat';
+      if (currentStoreTab !== targetTab) {
+        currentStoreTab = targetTab;
+        if (targetTab === 'magaza' && prod.subCategory) {
+          currentStoreSubCategory = prod.subCategory;
+        }
+        renderAll();
+        return;
+      }
+      focusedOnceFromUrl = true;
+      setTimeout(() => {
+        const el = document.getElementById(`product_card_${prod.id}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('ring-4', 'ring-amber-400');
+          setTimeout(() => el.classList.remove('ring-4', 'ring-amber-400'), 2800);
+        }
+      }, 150);
+    }
+
+    async function clearCustomerCard(phone) {
       playClickSound();
       if (session?.role !== 'admin' || !phone) return;
-      if (!state.customerCards) state.customerCards = {};
-      if (status === 'none') {
+      if (state.customerCards && state.customerCards[phone]) {
         delete state.customerCards[phone];
-      } else {
-        state.customerCards[phone] = status;
-      }
-      const ok = await saveState();
-      if (ok) {
-        renderAll();
-        const label = status === 'none'
-          ? 'Kart kaldırıldı, alım kısıtı açıldı!'
-          : status === 'yellow'
-            ? 'Sarı kart tanımlandı.'
-            : 'Kırmızı kart tanımlandı.';
-        showToast(`${phone} — ${label}`);
+        const ok = await saveState();
+        if (ok) {
+          renderAll();
+          showToast(`${phone} kart kısıtı kaldırıldı.`);
+        }
       }
     }
 
@@ -1263,208 +1208,169 @@
       const list = document.getElementById('adminCustomerCardsList');
       const badge = document.getElementById('restrictedCountBadge');
       if (!list || !badge) return;
-
-      const phoneSet = new Set([
-        ...Object.keys(state.customerCards || {}),
-        ...Object.keys(state.customerCodes || {}),
-        ...Object.keys(state.pins || {})
-      ]);
-      const phones = Array.from(phoneSet).filter(p => p && p !== 'Yönetici');
-
-      const restrictedCount = phones.filter(p => {
-        const st = getCustomerCardStatus(p);
-        return st === 'yellow' || st === 'red';
-      }).length;
-      badge.textContent = `${restrictedCount} kartlı`;
-
-      if (!phones.length) {
-        list.innerHTML = `<p class="text-xs text-slate-500">Henüz kayıtlı müşteri yok.</p>`;
+      const entries = Object.entries(state.customerCards || {}).filter(([, val]) => val === 'yellow' || val === 'red');
+      badge.textContent = `${entries.length} kısıtlı`;
+      if (!entries.length) {
+        list.innerHTML = `<p class="text-xs text-slate-500">Şu an sarı veya kırmızı kartlı müşteri yok.</p>`;
         return;
       }
-
-      phones.sort((a, b) => {
-        const score = (p) => getCustomerCardStatus(p) === 'red' ? 2 : getCustomerCardStatus(p) === 'yellow' ? 1 : 0;
-        return score(b) - score(a);
-      });
-
-      list.innerHTML = phones.map(phone => {
-        const status = getCustomerCardStatus(phone);
-        const code = state.customerCodes?.[phone] || '';
-        const boxClass = status === 'red'
-          ? 'bg-rose-50 border-rose-200'
-          : status === 'yellow'
-            ? 'bg-amber-50 border-amber-200'
-            : 'bg-slate-50 border-slate-100';
-        const statusBadge = status === 'red'
-          ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-200 text-rose-900">🟥 Kırmızı Kart</span>`
-          : status === 'yellow'
-            ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">🟨 Sarı Kart</span>`
-            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✓ Temiz</span>`;
-
-        return `
-          <div class="p-2.5 rounded-xl border ${boxClass} text-xs space-y-2">
-            <div class="flex flex-wrap items-center justify-between gap-1.5">
-              <div class="font-bold text-slate-900">${phone} ${code ? `<span class="text-slate-500 font-semibold">(${code})</span>` : ''}</div>
-              ${statusBadge}
-            </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              ${status !== 'none'
-                ? `<button type="button" onclick="setCustomerCardStatus('${phone}', 'none')" class="btn-tap flex-1 py-1.5 px-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-[11px]">✓ Kartı Kaldır / Kısıtı Aç</button>`
-                : ''
-              }
-              ${status !== 'yellow'
-                ? `<button type="button" onclick="setCustomerCardStatus('${phone}', 'yellow')" class="btn-tap py-1.5 px-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-bold text-[11px]">Sarı Kart Ver</button>`
-                : ''
-              }
-              ${status !== 'red'
-                ? `<button type="button" onclick="setCustomerCardStatus('${phone}', 'red')" class="btn-tap py-1.5 px-2.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px]">Kırmızı Kart Ver</button>`
-                : ''
-              }
+      list.innerHTML = entries.map(([phone, card]) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl ${card === 'red' ? 'bg-rose-50 border border-rose-200' : 'bg-amber-50 border border-amber-200'} text-xs">
+          <div class="min-w-0">
+            <div class="font-bold text-slate-900 truncate">${phone} (${getOrCreateCustomerCode(phone)})</div>
+            <div class="text-[11px] font-semibold ${card === 'red' ? 'text-rose-700' : 'text-amber-800'}">
+              ${card === 'red' ? '🟥 Kırmızı Kart (Alım Kısıtlı)' : '🟨 Sarı Kart (Uyarı)'}
             </div>
           </div>
+          <button type="button" onclick="clearCustomerCard('${phone}')" class="btn-tap px-2.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold shrink-0">
+            Kartı Kaldır
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function enterApp() {
+      document.getElementById('loginScreen')?.classList.add('hidden');
+      document.getElementById('appScreen')?.classList.remove('hidden');
+
+      const badge = document.getElementById('userBadge');
+      const authBtn = document.getElementById('headerAuthBtn');
+      const toggleViewBtn = document.getElementById('toggleViewBtn');
+
+      if (session?.role === 'admin') {
+        if (badge) badge.textContent = 'Yönetici Paneli';
+        if (authBtn) authBtn.textContent = 'Çıkış';
+        if (toggleViewBtn) {
+          toggleViewBtn.classList.remove('hidden');
+          toggleViewBtn.textContent = adminViewingStore ? 'Panel' : 'Vitrin';
+        }
+      } else if (session?.role === 'customer') {
+        if (badge) badge.textContent = `${session.phone} (${getOrCreateCustomerCode(session.phone)})`;
+        if (authBtn) authBtn.textContent = 'Çıkış';
+        if (toggleViewBtn) toggleViewBtn.classList.add('hidden');
+      } else {
+        if (badge) badge.textContent = 'Misafir Ziyaretçi';
+        if (authBtn) authBtn.textContent = 'Giriş Yap';
+        if (toggleViewBtn) toggleViewBtn.classList.add('hidden');
+      }
+
+      sendPresenceHeartbeat();
+      renderAll();
+    }
+
+    // Ana renk seçenekleri (Türkçe alfabetik sırayla)
+    const MAIN_COLORS = [
+      { name: 'Bej', hex: '#d6c7a1', border: '#b8a67a' },
+      { name: 'Beyaz', hex: '#ffffff', border: '#cbd5e1' },
+      { name: 'Gri', hex: '#94a3b8' },
+      { name: 'Gümüş', hex: '#cbd5e1', border: '#94a3b8' },
+      { name: 'Lacivert', hex: '#1e3a8a' },
+      { name: 'Lila', hex: '#c084fc' },
+      { name: 'Mavi', hex: '#3b82f6' },
+      { name: 'Mor', hex: '#7e22ce' },
+      { name: 'Pembe', hex: '#ec4899' },
+      { name: 'Sarı', hex: '#facc15', border: '#eab308' },
+      { name: 'Siyah', hex: '#0f172a' },
+      { name: 'Yeşil', hex: '#16a34a' }
+    ];
+
+    function renderColorPicker(containerId, selectedList, mode) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const list = Array.isArray(selectedList) ? selectedList : [];
+      container.innerHTML = MAIN_COLORS.map((c) => {
+        const isSelected = list.includes(c.name);
+        const dotBorder = c.border ? `border:1px solid ${c.border};` : '';
+        return `
+          <button type="button" onclick="toggleColorSelection('${mode}', '${c.name}')" class="btn-tap inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition ${
+            isSelected
+              ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
+              : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+          }">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background:${c.hex};${dotBorder}"></span>
+            <span>${c.name}</span>
+          </button>
         `;
       }).join('');
     }
 
-    function updatePinResetNotice(phone, message, alreadyRequested = false) {
-      const box = document.getElementById('pinResetNoticeBox');
-      const text = document.getElementById('pinResetNoticeText');
-      const btn = document.getElementById('requestPinResetBtn');
-      if (!box || !text || !btn) return;
-      lastFailedCustomerPhone = phone;
-      text.textContent = message;
-      btn.disabled = alreadyRequested;
-      btn.textContent = alreadyRequested
-        ? '✓ Sıfırlama İsteği Yöneticiye Gönderildi'
-        : '🔄 Yöneticiden PIN Sıfırlama İsteği Gönder';
-      box.classList.remove('hidden');
+    const STORE_SUB_CATEGORIES = [
+      { id: 'all', label: 'Tümü', short: 'Tümü', icon: '✨' },
+      { id: 'kamp', label: 'Kamp / Outdoor Vitrini', short: 'Kamp / Outdoor', icon: '🏕️' },
+      { id: 'elektronik', label: 'Elektronik Vitrini', short: 'Elektronik', icon: '🔌' },
+      { id: 'caki', label: 'Çakı / Bıçak Vitrini', short: 'Çakı / Bıçak', icon: '🔪' },
+      { id: 'hirdavat', label: 'Hırdavat Vitrini', short: 'Hırdavat', icon: '🛠️' },
+      { id: 'zuccaciye', label: 'Züccaciye Vitrini', short: 'Züccaciye', icon: '🍽️' },
+      { id: 'hediyelik', label: 'Hediyelik Eşya Vitrini', short: 'Hediyelik', icon: '🎁' },
+      { id: 'aksesuar', label: 'Aksesuar Vitrini', short: 'Aksesuar', icon: '⌚' },
+      { id: 'giyim', label: 'Giyim / Ayakkabı Vitrini', short: 'Giyim / Ayakkabı', icon: '👟' }
+    ];
+
+    function getSubCategoryLabel(subId) {
+      const found = STORE_SUB_CATEGORIES.find(c => c.id === subId);
+      return found ? `${found.icon} ${found.short}` : '';
     }
 
-    async function recordPinResetRequest(phone, showNotice = true) {
-      if (!Array.isArray(state.pinResetRequests)) state.pinResetRequests = [];
-      const code = getOrCreateCustomerCode(phone);
-      const existing = state.pinResetRequests.find(r => r.phone === phone && r.status === 'pending');
-
-      if (!existing) {
-        state.pinResetRequests.unshift({
-          id: 'pinreq_' + Date.now(),
-          phone,
-          customerCode: code,
-          status: 'pending',
-          createdAt: new Date().toLocaleString('tr-TR')
-        });
-        await saveState();
-      }
-
-      if (showNotice) {
-        updatePinResetNotice(
-          phone,
-          'Hatalı PIN! Yöneticiden şifrenizi sıfırlama uyarısı gönderildi.',
-          true
-        );
-        showToast('Yöneticiden şifrenizi sıfırlama uyarısı gönderildi.');
-      }
+    function toggleSubCategoryField(mode) {
+      const catEl = document.getElementById(mode === 'edit' ? 'editProdCategory' : 'addProdCategory');
+      const wrapEl = document.getElementById(mode === 'edit' ? 'editProdSubCategoryWrap' : 'addProdSubCategoryWrap');
+      if (!catEl || !wrapEl) return;
+      wrapEl.classList.toggle('hidden', catEl.value !== 'magaza');
     }
 
-    async function requestPinResetFromLogin() {
+    function selectStoreSubCategory(subId) {
       playClickSound();
-      const form = document.getElementById('customerLoginForm');
-      let phone = (form?.phone?.value || lastFailedCustomerPhone || '').replace(/\D+/g, '');
-      if (phone.startsWith('0')) phone = phone.replace(/^0+/, '');
-      if (phone.length !== 10 || !phone.startsWith('5')) {
-        showToast('Önce geçerli 10 haneli telefon numarasını girin.');
-        return;
-      }
-      await recordPinResetRequest(phone, true);
+      currentStoreSubCategory = subId || 'all';
+      renderAll();
     }
 
-    async function handleCustomerLogin(e) {
-      e.preventDefault();
+    function renderStoreSubCategoryBar() {
+      const bar = document.getElementById('storeSubCategoryBar');
+      if (!bar) return;
+      if (currentStoreTab !== 'magaza') {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      bar.innerHTML = STORE_SUB_CATEGORIES.map(c => {
+        const isActive = currentStoreSubCategory === c.id;
+        return `
+          <button type="button" onclick="selectStoreSubCategory('${c.id}')" class="btn-tap shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-extrabold border transition ${
+            isActive
+              ? 'bg-emerald-700 text-white border-emerald-700 shadow'
+              : 'bg-white/90 text-slate-700 border-white/60 hover:bg-white'
+          }">
+            <span>${c.icon}</span>
+            <span>${c.short}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleColorSelection(mode, colorName) {
       playClickSound();
-      let phone = (e.target.phone.value || '').replace(/\D+/g, '');
-      if (phone.startsWith('0')) phone = phone.replace(/^0+/, '');
-      const pin = (e.target.pin.value || '').trim();
-      const remember = e.target.remember.checked;
-
-      if (phone.length !== 10 || !phone.startsWith('5') || pin.length !== 4) {
-        showToast('Lütfen başında 0 olmadan 10 haneli telefon (5XXXXXXXXX) ve 4 haneli PIN girin.');
-        return;
-      }
-
-      if (!state.pins) state.pins = {};
-      if (state.pins[phone] && state.pins[phone] !== pin) {
-        await recordPinResetRequest(phone, true);
-        return;
-      }
-      if (!state.pins[phone]) {
-        state.pins[phone] = pin;
-        getOrCreateCustomerCode(phone);
-        await saveState();
-      }
-
-      document.getElementById('pinResetNoticeBox')?.classList.add('hidden');
-      session = { role: 'customer', phone };
-      try {
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-        if (remember) {
-          localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      if (mode === 'add') {
+        if (addSelectedColors.includes(colorName)) {
+          addSelectedColors = addSelectedColors.filter(x => x !== colorName);
         } else {
-          localStorage.removeItem(SESSION_KEY);
+          addSelectedColors.push(colorName);
         }
-      } catch (err) {}
-      enterApp();
-    }
-
-    function handleAdminLogin(e) {
-      e.preventDefault();
-      playClickSound();
-      const pass = e.target.password.value || '';
-      const remember = e.target.remember.checked;
-      if (pass !== ADMIN_PASS) {
-        showToast('Yönetici şifresi hatalı!');
-        return;
-      }
-      session = { role: 'admin', phone: 'Yönetici' };
-      adminViewingStore = false;
-      try {
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
-        if (remember) {
-          localStorage.setItem(SESSION_KEY, JSON.stringify(session));
-        } else {
-          localStorage.removeItem(SESSION_KEY);
-        }
-      } catch (err) {}
-      enterApp();
-    }
-
-    function enterApp() {
-      document.getElementById('loginScreen').classList.add('hidden');
-      document.getElementById('appScreen').classList.remove('hidden');
-
-      const badge = document.getElementById('userBadge');
-      const toggleBtn = document.getElementById('toggleViewBtn');
-      const authBtn = document.getElementById('headerAuthBtn');
-      const storeAddr = document.getElementById('storeAddressCard');
-
-      if (session?.role === 'admin') {
-        badge.textContent = 'Yönetici Paneli';
-        toggleBtn.classList.remove('hidden');
-        toggleBtn.textContent = adminViewingStore ? 'Panel' : 'Vitrin';
-        if (authBtn) authBtn.textContent = 'Çıkış';
-        storeAddr.classList.add('hidden');
-      } else if (session?.role === 'customer') {
-        const code = getOrCreateCustomerCode(session?.phone || '');
-        badge.textContent = `Müşteri: ${session?.phone} · Kod: ${code}`;
-        toggleBtn.classList.add('hidden');
-        if (authBtn) authBtn.textContent = 'Çıkış';
-        storeAddr.classList.remove('hidden');
+        addSelectedColors.sort((a, b) => a.localeCompare(b, 'tr'));
+        renderColorPicker('addProdColorsContainer', addSelectedColors, 'add');
       } else {
-        badge.textContent = 'Açık Vitrin · Misafir Görünümü';
-        toggleBtn.classList.add('hidden');
-        if (authBtn) authBtn.textContent = 'Giriş Yap';
-        storeAddr.classList.remove('hidden');
+        if (editSelectedColors.includes(colorName)) {
+          editSelectedColors = editSelectedColors.filter(x => x !== colorName);
+        } else {
+          editSelectedColors.push(colorName);
+        }
+        editSelectedColors.sort((a, b) => a.localeCompare(b, 'tr'));
+        renderColorPicker('editProdColorsContainer', editSelectedColors, 'edit');
       }
-      sendPresenceHeartbeat();
+    }
+
+    function selectCustomerProductColor(productId, colorName) {
+      playClickSound();
+      customerSelectedProductColor[productId] = colorName;
       renderAll();
     }
 
@@ -1472,6 +1378,167 @@
       playClickSound();
       document.getElementById('appScreen').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function switchLoginTab(tab) {
+      playClickSound();
+      const isAdminTab = tab === 'admin';
+      const tabCustomer = document.getElementById('tabCustomer');
+      const tabAdmin = document.getElementById('tabAdmin');
+      const customerForm = document.getElementById('customerLoginForm');
+      const adminForm = document.getElementById('adminLoginForm');
+      if (isAdminTab) {
+        if (tabAdmin) tabAdmin.className = 'btn-tap py-2.5 text-sm font-bold rounded-lg bg-white text-amber-700 shadow-sm transition';
+        if (tabCustomer) tabCustomer.className = 'btn-tap py-2.5 text-sm font-bold rounded-lg text-slate-600 transition';
+        customerForm?.classList.add('hidden');
+        adminForm?.classList.remove('hidden');
+      } else {
+        if (tabCustomer) tabCustomer.className = 'btn-tap py-2.5 text-sm font-bold rounded-lg bg-white text-emerald-700 shadow-sm transition';
+        if (tabAdmin) tabAdmin.className = 'btn-tap py-2.5 text-sm font-bold rounded-lg text-slate-600 transition';
+        adminForm?.classList.add('hidden');
+        customerForm?.classList.remove('hidden');
+      }
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isPassword = input.type === 'password';
+      input.type = isPassword ? 'text' : 'password';
+      const eyeOpen = btn?.querySelector('.eye-open');
+      const eyeClosed = btn?.querySelector('.eye-closed');
+      if (eyeOpen && eyeClosed) {
+        eyeOpen.classList.toggle('hidden', isPassword);
+        eyeClosed.classList.toggle('hidden', !isPassword);
+      }
+    }
+
+    function normalizePhone(raw) {
+      const digits = String(raw || '').replace(/\D/g, '');
+      if (digits.length === 11 && digits.startsWith('0')) return digits.slice(1);
+      if (digits.length === 12 && digits.startsWith('90')) return digits.slice(2);
+      return digits;
+    }
+
+    let lastFailedPinPhone = '';
+
+    async function handleCustomerLogin(e) {
+      e.preventDefault();
+      playClickSound();
+      const formData = new FormData(e.target);
+      const phone = normalizePhone(formData.get('phone'));
+      const pin = String(formData.get('pin') || '').trim();
+      const remember = formData.get('remember') === 'on';
+      const noticeBox = document.getElementById('pinResetNoticeBox');
+
+      if (!/^5\d{9}$/.test(phone)) {
+        showToast('Lütfen geçerli bir telefon numarası girin (Örn: 5320000000).');
+        return;
+      }
+      if (!/^\d{4}$/.test(pin)) {
+        showToast('Lütfen 4 haneli sayısal PIN girin.');
+        return;
+      }
+
+      if (!state.pins) state.pins = {};
+      const existingPin = state.pins[phone];
+
+      if (!existingPin) {
+        state.pins[phone] = pin;
+        getOrCreateCustomerCode(phone);
+        await saveState();
+      } else if (existingPin !== pin) {
+        lastFailedPinPhone = phone;
+        noticeBox?.classList.remove('hidden');
+        showToast('Hatalı PIN! Yöneticiden PIN sıfırlama isteyebilirsiniz.');
+        return;
+      }
+
+      lastFailedPinPhone = '';
+      noticeBox?.classList.add('hidden');
+      session = { role: 'customer', phone };
+      try {
+        localStorage.removeItem(SESSION_KEY);
+        sessionStorage.removeItem(SESSION_KEY);
+        if (remember) {
+          localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        } else {
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        }
+      } catch (err) {}
+
+      enterApp();
+      showToast('Giriş yapıldı! Hoş geldiniz.');
+    }
+
+    async function requestPinResetFromLogin() {
+      playClickSound();
+      const phoneInput = document.querySelector('#customerLoginForm input[name="phone"]');
+      const phone = lastFailedPinPhone || normalizePhone(phoneInput?.value || '');
+      if (!/^5\d{9}$/.test(phone)) {
+        showToast('Lütfen önce telefon numaranızı girin.');
+        return;
+      }
+      if (!Array.isArray(state.pinResetRequests)) state.pinResetRequests = [];
+      const alreadyPending = state.pinResetRequests.some(r => r.phone === phone && r.status === 'pending');
+      if (alreadyPending) {
+        showToast('Bu numara için zaten bekleyen bir PIN sıfırlama isteği var.');
+        return;
+      }
+      state.pinResetRequests.unshift({
+        id: 'pin_' + Date.now(),
+        phone,
+        customerCode: getOrCreateCustomerCode(phone),
+        status: 'pending',
+        createdAt: new Date().toLocaleString('tr-TR')
+      });
+      const ok = await saveState();
+      if (ok) {
+        showToast('PIN sıfırlama isteği yöneticiye iletildi.');
+      }
+    }
+
+    async function approvePinReset(requestId) {
+      playClickSound();
+      if (session?.role !== 'admin' || !Array.isArray(state.pinResetRequests)) return;
+      const req = state.pinResetRequests.find(r => r.id === requestId);
+      if (!req) return;
+      if (state.pins && state.pins[req.phone]) {
+        delete state.pins[req.phone];
+      }
+      req.status = 'done';
+      req.resetAt = new Date().toLocaleString('tr-TR');
+      const ok = await saveState();
+      if (ok) {
+        renderAll();
+        showToast(`${req.phone} PIN şifresi sıfırlandı.`);
+      }
+    }
+
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      playClickSound();
+      const formData = new FormData(e.target);
+      const pass = String(formData.get('password') || '');
+      const remember = formData.get('remember') === 'on';
+      if (pass !== ADMIN_PASS) {
+        showToast('Hatalı yönetici şifresi!');
+        return;
+      }
+      session = { role: 'admin' };
+      adminViewingStore = false;
+      try {
+        localStorage.removeItem(SESSION_KEY);
+        sessionStorage.removeItem(SESSION_KEY);
+        if (remember) {
+          localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        } else {
+          sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        }
+      } catch (err) {}
+
+      enterApp();
+      showToast('Yönetici paneline giriş yapıldı.');
     }
 
     function handleHeaderAuthClick() {
@@ -1573,12 +1640,110 @@
       renderMediaPreview();
     }
 
-    function clearMediaDraft() {
-      draftMediaItems.forEach(i => { if (i.previewUrl) URL.revokeObjectURL(i.previewUrl); });
-      draftMediaItems = [];
-      const input = document.getElementById('multiMediaInput');
+    function handleEditMultiMediaSelect(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      files.forEach(file => {
+        const isVideo = file.type.startsWith('video/');
+        const previewUrl = URL.createObjectURL(file);
+        editDraftMediaItems.push({ file, isVideo, previewUrl });
+      });
+      renderEditNewMediaPreview();
+    }
+
+    function removeEditDraftMedia(index) {
+      const item = editDraftMediaItems[index];
+      if (item?.previewUrl) URL.revokeObjectURL(item.previewUrl);
+      editDraftMediaItems.splice(index, 1);
+      renderEditNewMediaPreview();
+    }
+
+    function clearEditMediaDraft() {
+      editDraftMediaItems.forEach(i => { if (i.previewUrl) URL.revokeObjectURL(i.previewUrl); });
+      editDraftMediaItems = [];
+      const input = document.getElementById('editMultiMediaInput');
       if (input) input.value = '';
-      renderMediaPreview();
+      renderEditNewMediaPreview();
+    }
+
+    function renderEditNewMediaPreview() {
+      const box = document.getElementById('editNewMediaPreviewBox');
+      const count = document.getElementById('editNewMediaPreviewCount');
+      const list = document.getElementById('editNewMediaPreviewList');
+      if (!box || !count || !list) return;
+
+      if (!editDraftMediaItems.length) {
+        box.classList.add('hidden');
+        list.innerHTML = '';
+        count.textContent = '';
+        return;
+      }
+
+      const imgCount = editDraftMediaItems.filter(i => !i.isVideo).length;
+      const vidCount = editDraftMediaItems.filter(i => i.isVideo).length;
+      count.textContent = `Eklenecek Yeni Medya (${imgCount} foto, ${vidCount} video)`;
+      box.classList.remove('hidden');
+
+      list.innerHTML = editDraftMediaItems.map((item, idx) => `
+        <div class="relative rounded-xl overflow-hidden bg-slate-900 aspect-square border border-slate-200">
+          ${item.isVideo
+            ? `<video src="${item.previewUrl}" class="w-full h-full object-cover" muted playsinline></video>`
+            : `<img src="${item.previewUrl}" alt="Önizleme" class="w-full h-full object-cover" />`
+          }
+          <span class="absolute top-1 left-1 text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-black/75 text-white">
+            ${item.isVideo ? 'VİDEO·HD' : 'FOTO·HD'}
+          </span>
+          <button type="button" onclick="removeEditDraftMedia(${idx})" aria-label="Kaldır" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center shadow">
+            ×
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function removeExistingEditMedia(type, index) {
+      playClickSound();
+      if (type === 'img') {
+        editExistingImages.splice(index, 1);
+      } else {
+        editExistingVideos.splice(index, 1);
+      }
+      renderEditExistingMediaPreview();
+    }
+
+    function renderEditExistingMediaPreview() {
+      const mediaBox = document.getElementById('editProductMediaPreview');
+      if (!mediaBox) return;
+      const imgs = editExistingImages.map((url, idx) => `
+        <div class="relative rounded-xl overflow-hidden aspect-square border border-slate-200">
+          <img src="${url}" alt="" class="w-full h-full object-cover" />
+          <button type="button" onclick="removeExistingEditMedia('img', ${idx})" aria-label="Fotoğrafı sil" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center shadow">×</button>
+        </div>
+      `);
+      const vids = editExistingVideos.map((url, idx) => `
+        <div class="relative rounded-xl overflow-hidden aspect-square border border-slate-200 bg-black">
+          <video src="${url}#t=0.1" muted playsinline class="w-full h-full object-cover"></video>
+          <span class="absolute bottom-1 left-1 text-[9px] font-bold px-1.5 py-0.5 rounded bg-black/75 text-white">VİDEO</span>
+          <button type="button" onclick="removeExistingEditMedia('vid', ${idx})" aria-label="Videoyu sil" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center shadow">×</button>
+        </div>
+      `);
+      const all = [...imgs, ...vids];
+      if (all.length) {
+        mediaBox.innerHTML = all.join('');
+        mediaBox.classList.remove('hidden');
+      } else {
+        mediaBox.innerHTML = '';
+        mediaBox.classList.add('hidden');
+      }
+    }
+
+    async function uploadMediaListToCloudinary(itemsList) {
+      const results = await Promise.all(
+        itemsList.map((item) => uploadSingleToCloudinary(item))
+      );
+      return {
+        images: results.filter((r) => !r.isVideo).map((r) => r.url),
+        videos: results.filter((r) => r.isVideo).map((r) => r.url)
+      };
     }
 
     function renderMediaPreview() {
@@ -1848,6 +2013,7 @@
       const formData = new FormData(e.target);
       const name = (formData.get('name') || '').trim();
       const category = formData.get('category') === 'magaza' ? 'magaza' : 'mezat';
+      const subCategory = category === 'magaza' ? (formData.get('subCategory') || 'kamp') : '';
       const cashPrice = Number(formData.get('cashPrice') || 0);
       const cardPrice = Number(formData.get('cardPrice') || cashPrice);
       const stock = Math.max(1, Number(formData.get('stock') || 1));
@@ -1880,11 +2046,13 @@
         productCode,
         name,
         category,
+        subCategory,
         price: cashPrice,
         cashPrice,
         cardPrice,
         stock,
         description,
+        colors: [...addSelectedColors],
         images: uploaded.images,
         videos: uploaded.videos
       });
@@ -1894,6 +2062,9 @@
         state.products.shift();
       } else {
         e.target.reset();
+        toggleSubCategoryField('add');
+        addSelectedColors = [];
+        renderColorPicker('addProdColorsContainer', addSelectedColors, 'add');
         clearMediaDraft();
         showToast('Ürün buluta yüklendi ve canlı yayına alındı.');
       }
@@ -1934,30 +2105,28 @@
       document.getElementById('editProdId').value = prod.id;
       document.getElementById('editProdName').value = prod.name || '';
       document.getElementById('editProdCategory').value = prod.category === 'magaza' ? 'magaza' : 'mezat';
+      const editSubEl = document.getElementById('editProdSubCategory');
+      if (editSubEl) editSubEl.value = prod.subCategory || 'kamp';
+      toggleSubCategoryField('edit');
       document.getElementById('editProdCashPrice').value = prod.cashPrice || prod.price || 0;
       document.getElementById('editProdCardPrice').value = prod.cardPrice || prod.price || 0;
       document.getElementById('editProdStock').value = Number(prod.stock || 0);
       document.getElementById('editProdDesc').value = prod.description || '';
 
-      const mediaBox = document.getElementById('editProductMediaPreview');
-      if (mediaBox) {
-        const imgs = (prod.images || []).map(url => `<img src="${url}" alt="" class="w-full aspect-square object-cover rounded-xl border border-slate-200" />`);
-        const vids = (prod.videos || []).map(url => `<video src="${url}#t=0.1" muted playsinline class="w-full aspect-square object-cover rounded-xl border border-slate-200 bg-black"></video>`);
-        const all = [...imgs, ...vids];
-        if (all.length) {
-          mediaBox.innerHTML = all.join('');
-          mediaBox.classList.remove('hidden');
-        } else {
-          mediaBox.innerHTML = '';
-          mediaBox.classList.add('hidden');
-        }
-      }
+      editSelectedColors = Array.isArray(prod.colors) ? [...prod.colors] : [];
+      renderColorPicker('editProdColorsContainer', editSelectedColors, 'edit');
+
+      editExistingImages = Array.isArray(prod.images) ? [...prod.images] : [];
+      editExistingVideos = Array.isArray(prod.videos) ? [...prod.videos] : [];
+      clearEditMediaDraft();
+      renderEditExistingMediaPreview();
 
       document.getElementById('editProductModal')?.classList.remove('hidden');
     }
 
     function closeEditProductModal() {
       playClickSound();
+      clearEditMediaDraft();
       document.getElementById('editProductModal')?.classList.add('hidden');
     }
 
@@ -1971,6 +2140,7 @@
 
       const name = (document.getElementById('editProdName').value || '').trim();
       const category = document.getElementById('editProdCategory').value === 'magaza' ? 'magaza' : 'mezat';
+      const subCategory = category === 'magaza' ? (document.getElementById('editProdSubCategory')?.value || 'kamp') : '';
       const cashPrice = Number(document.getElementById('editProdCashPrice').value || 0);
       const cardPrice = Number(document.getElementById('editProdCardPrice').value || cashPrice);
       const stock = Math.max(0, Number(document.getElementById('editProdStock').value || 0));
@@ -1984,16 +2154,35 @@
       const btn = document.getElementById('saveEditProductBtn');
       if (btn) {
         btn.disabled = true;
-        btn.textContent = 'Kaydediliyor...';
+        btn.textContent = editDraftMediaItems.length ? 'Medyalar Buluta Yükleniyor...' : 'Kaydediliyor...';
+      }
+
+      let newlyUploaded = { images: [], videos: [] };
+      try {
+        if (editDraftMediaItems.length) {
+          newlyUploaded = await uploadMediaListToCloudinary(editDraftMediaItems);
+        }
+      } catch (err) {
+        console.warn('Edit media upload error:', err);
+        showToast('Yeni medyalar Cloudinary bulutuna yüklenemedi. Tekrar deneyin.');
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Değişiklikleri Kaydet';
+        }
+        return;
       }
 
       prod.name = name;
       prod.category = category;
+      prod.subCategory = subCategory;
       prod.price = cashPrice;
       prod.cashPrice = cashPrice;
       prod.cardPrice = cardPrice;
       prod.stock = stock;
       prod.description = description;
+      prod.colors = [...editSelectedColors];
+      prod.images = [...editExistingImages, ...newlyUploaded.images];
+      prod.videos = [...editExistingVideos, ...newlyUploaded.videos];
 
       const ok = await saveState();
       if (btn) {
@@ -2003,7 +2192,7 @@
       if (ok) {
         closeEditProductModal();
         renderAll();
-        showToast('Ürün bilgileri güncellendi.');
+        showToast('Ürün bilgileri ve medyaları güncellendi.');
       }
     }
 
@@ -2102,6 +2291,8 @@
       const isCard = paymentType === 'card';
       const price = isCard ? Number(prod.cardPrice || prod.price || 0) : Number(prod.cashPrice || prod.price || 0);
       const paymentLabel = isCard ? 'Kredi Kartı' : 'Nakit / IBAN';
+      const chosenColor = customerSelectedProductColor[prod.id] || (Array.isArray(prod.colors) && prod.colors.length === 1 ? prod.colors[0] : '');
+      const orderItemTitle = chosenColor ? `${prod.name} (${chosenColor})` : prod.name;
       const orderNo = Number(state.nextOrderNum || 1001);
       const nowMs = Date.now();
       const expiresAtMs = isCard
@@ -2116,7 +2307,8 @@
       state.orders.unshift({
         orderNo,
         productId: prod.id,
-        item: prod.name,
+        item: orderItemTitle,
+        color: chosenColor,
         price,
         paymentType: paymentLabel,
         phone: session.phone,
@@ -2136,7 +2328,7 @@
       }
 
       renderAll();
-      showOrderConfirmModal(orderNo, prod.name, paymentLabel, price, isCard);
+      showOrderConfirmModal(orderNo, orderItemTitle, paymentLabel, price, isCard);
     }
 
     function renderCustomerSummary() {
@@ -2284,14 +2476,19 @@
 
       const grid = document.getElementById('productGrid');
       productMediaRegistry = {};
+      renderStoreSubCategoryBar();
       const visibleProducts = (state.products || []).filter(p => {
         const cat = p.category === 'magaza' ? 'magaza' : 'mezat';
-        return cat === currentStoreTab;
+        if (cat !== currentStoreTab) return false;
+        if (currentStoreTab === 'magaza' && currentStoreSubCategory !== 'all') {
+          return (p.subCategory || 'kamp') === currentStoreSubCategory;
+        }
+        return true;
       });
       if (!visibleProducts.length) {
         grid.innerHTML = `<div class="bg-white/90 rounded-2xl p-6 text-center text-sm text-slate-600 shadow">
           ${currentStoreTab === 'magaza'
-            ? 'Sabit mağaza bölümünde henüz ürün eklenmemiş.'
+            ? (currentStoreSubCategory !== 'all' ? 'Bu vitrin kategorisinde henüz ürün bulunmuyor.' : 'Sabit mağaza bölümünde henüz ürün eklenmemiş.')
             : 'Şu an yayında canlı mezat ürünü bulunmuyor. Canlı mezat başladığında ürünler burada görünecek.'}
         </div>`;
       } else {
@@ -2309,8 +2506,32 @@
           const isBtnDisabled = isAdmin || p.stock <= 0 || isRestricted || isClosedBySchedule;
           const pCode = getProductCode(p);
           const pLink = buildProductLink(p.id);
+          const pColors = Array.isArray(p.colors) ? p.colors : [];
+          const activeColor = customerSelectedProductColor[p.id] || (pColors.length === 1 ? pColors[0] : '');
+          const colorHtml = pColors.length ? `
+            <div class="space-y-1">
+              <div class="text-[11px] font-bold text-slate-500">Renk Seçenekleri:</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${pColors.map(colName => {
+                  const meta = MAIN_COLORS.find(m => m.name === colName) || { hex: '#94a3b8' };
+                  const isSel = activeColor === colName;
+                  const dotBorder = meta.border ? `border:1px solid ${meta.border};` : '';
+                  return `
+                    <button type="button" onclick="selectCustomerProductColor('${p.id}', '${colName}')" class="btn-tap inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold border transition ${
+                      isSel
+                        ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
+                        : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                    }">
+                      <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${meta.hex};${dotBorder}"></span>
+                      <span>${colName}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : '';
           const waText = encodeURIComponent(
-            `Merhaba, TEKNOLOCYAİLESİ sitesindeki "${p.name}" (${cashP}₺) ürünü hakkında bilgi almak istiyorum.\nKod: ${pCode}\nÜrün Linki: ${pLink}`
+            `Merhaba, TEKNOLOCYAİLESİ sitesindeki "${p.name}"${activeColor ? ` (Renk: ${activeColor})` : ''} (${cashP}₺) ürünü hakkında bilgi almak istiyorum.\nKod: ${pCode}\nÜrün Linki: ${pLink}`
           );
           return `
             <article id="product_card_${p.id}" class="bg-white rounded-2xl shadow-lg p-4 space-y-3 transition-all duration-300">
@@ -2321,6 +2542,7 @@
                   ${p.stock > 0 ? `Stok: ${p.stock}` : 'Tükendi'}
                 </span>
               </div>
+              ${colorHtml}
               ${p.description ? `<p class="text-xs text-slate-600 leading-relaxed">${p.description}</p>` : ''}
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
                 <button ${isBtnDisabled ? 'disabled' : ''} onclick="addToCart('${p.id}', 'cash')" class="btn-tap py-2.5 px-3 rounded-xl bg-emerald-700 ${isAdmin ? 'cursor-default opacity-80' : 'hover:bg-emerald-800 disabled:opacity-40'} text-white font-bold text-xs shadow">
@@ -2379,13 +2601,24 @@
       if (!state.products.length) {
         admList.innerHTML = `<p class="text-xs text-slate-500">Henüz ürün eklenmedi.</p>`;
       } else {
-        admList.innerHTML = state.products.map(p => `
-          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-            <div onclick="openEditProductModal('${p.id}')" class="min-w-0 flex-1 cursor-pointer">
-              <div class="text-sm font-bold text-slate-900 truncate">
-                <span class="inline-block mr-1 px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 text-[10px] font-extrabold align-middle">${getProductCode(p)}</span>${p.name}
+        admList.innerHTML = state.products.map(p => {
+          const thumbUrl = Array.isArray(p.images) && p.images.length ? p.images[0] : '';
+          const thumbHtml = thumbUrl
+            ? `<img src="${thumbUrl}" alt="${p.name}" class="w-11 h-11 rounded-xl object-cover shrink-0 border border-slate-200 bg-slate-100" />`
+            : `<div class="w-11 h-11 rounded-xl shrink-0 border border-slate-200 bg-slate-100 flex items-center justify-center text-lg">📦</div>`;
+          const subBadge = p.category === 'magaza' && p.subCategory
+            ? `<span class="inline-block ml-1 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[9px] font-bold align-middle">${getSubCategoryLabel(p.subCategory)}</span>`
+            : '';
+          return `
+          <div class="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div onclick="openEditProductModal('${p.id}')" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer">
+              ${thumbHtml}
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-bold text-slate-900 truncate">
+                  <span class="inline-block mr-1 px-1.5 py-0.5 rounded bg-slate-200 text-slate-800 text-[10px] font-extrabold align-middle">${getProductCode(p)}</span>${p.name}${subBadge}
+                </div>
+                <div class="text-[11px] text-slate-600">💵 ${p.cashPrice || p.price}₺ · 💳 ${p.cardPrice || p.price}₺ · Stok: ${p.stock}</div>
               </div>
-              <div class="text-[11px] text-slate-600">💵 ${p.cashPrice || p.price}₺ · 💳 ${p.cardPrice || p.price}₺ · Stok: ${p.stock}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" onclick="adjustProductStock('${p.id}', -1)" ${p.stock <= 0 ? 'disabled' : ''} aria-label="Stok düşür" class="btn-tap w-8 h-8 rounded-lg bg-amber-100 text-amber-800 text-sm font-extrabold disabled:opacity-40">-</button>
@@ -2393,7 +2626,8 @@
               <button type="button" onclick="deleteProduct('${p.id}')" class="btn-tap px-2.5 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">Sil</button>
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
       }
 
       const ordList = document.getElementById('adminOrderList');
@@ -2535,6 +2769,7 @@
     window.addEventListener('DOMContentLoaded', async () => {
       initPullToRefresh();
       initWelcomeAudio();
+      renderColorPicker('addProdColorsContainer', addSelectedColors, 'add');
       try {
         const params = new URLSearchParams(window.location.search);
         const urunParam = params.get('urun');
