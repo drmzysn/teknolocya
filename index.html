@@ -501,60 +501,60 @@
       <section id="adminPanel" class="hidden space-y-4">
 
         <!-- Kutucuklu Yönetici Ana Menüsü (1 Büyük + 8 Küçük) -->
+        <!-- Kutucuklu Yönetici Ana Menüsü (2 Büyük Dikdörtgen + 6 Küçük Kutu) -->
         <div id="adminHomeGrid" class="space-y-3">
-          <button type="button" onclick="openAdminSection('addProduct')" class="btn-tap w-full rounded-3xl brand-gradient text-white shadow-xl p-6 flex flex-col items-center justify-center gap-2 border border-white/25 min-h-[140px]">
+          <button type="button" onclick="openAdminSection('addProduct')" class="btn-tap w-full rounded-3xl brand-gradient text-white shadow-xl p-6 flex flex-col items-center justify-center gap-2 border border-white/25 min-h-[145px]">
             <span class="w-14 h-14 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center text-3xl font-black">+</span>
             <span class="text-lg font-extrabold tracking-tight">Yeni Ürün Ekle</span>
             <span class="text-xs text-white/85 font-medium">Canlı mezat veya sabit mağazaya hemen ürün yayınla</span>
           </button>
 
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            <button type="button" onclick="openAdminSection('activeUsers')" class="btn-tap bg-white rounded-2xl shadow-md p-3.5 flex flex-col items-center justify-center gap-1.5 border border-emerald-200 min-h-[104px]">
-              <span class="text-2xl">🟢</span>
-              <span class="text-xs font-extrabold text-slate-900">Aktif</span>
-              <span id="gridBadgeActive" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0</span>
+          <button type="button" onclick="openAdminSection('activeUsers')" class="btn-tap w-full bg-white rounded-3xl shadow-lg p-5 flex items-center justify-between gap-3 border border-emerald-200 min-h-[96px]">
+            <div class="flex items-center gap-3.5 text-left">
+              <span class="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-2xl">🟢</span>
+              <div>
+                <div class="text-base font-extrabold text-slate-900">Aktif Kullanıcılar</div>
+                <div class="text-xs text-slate-500 font-medium">Şu an uygulamada online bakan kişiler</div>
+              </div>
+            </div>
+            <span id="gridBadgeActive" class="text-sm font-extrabold px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 shrink-0">0</span>
+          </button>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" onclick="openAdminSection('orders')" class="btn-tap bg-white rounded-2xl shadow-md p-4 flex flex-col items-center justify-center gap-2 border border-amber-200 min-h-[128px]">
+              <span class="text-3xl">📦</span>
+              <span class="text-sm font-extrabold text-slate-900">Sipariş</span>
+              <span id="gridBadgeOrders" class="text-xs font-bold px-3 py-0.5 rounded-full bg-amber-100 text-amber-800">0</span>
             </button>
 
-            <button type="button" onclick="openAdminSection('orders')" class="btn-tap bg-white rounded-2xl shadow-md p-3.5 flex flex-col items-center justify-center gap-1.5 border border-amber-200 min-h-[104px]">
-              <span class="text-2xl">📦</span>
-              <span class="text-xs font-extrabold text-slate-900">Sipariş</span>
-              <span id="gridBadgeOrders" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0</span>
+            <button type="button" onclick="openAdminSection('products')" class="btn-tap bg-white rounded-2xl shadow-md p-4 flex flex-col items-center justify-center gap-2 border border-slate-200 min-h-[128px]">
+              <span class="text-3xl">🛍️</span>
+              <span class="text-sm font-extrabold text-slate-900">Ürünler</span>
+              <span id="gridBadgeProducts" class="text-xs font-bold px-3 py-0.5 rounded-full bg-slate-100 text-slate-800">0</span>
             </button>
 
-            <button type="button" onclick="openAdminSection('products')" class="btn-tap bg-white rounded-2xl shadow-md p-3.5 flex flex-col items-center justify-center gap-1.5 border border-slate-200 min-h-[104px]">
-              <span class="text-2xl">🛍️</span>
-              <span class="text-xs font-extrabold text-slate-900">Ürünler</span>
-              <span id="gridBadgeProducts" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-800">0</span>
+            <button type="button" onclick="openAdminSection('cards')" class="btn-tap bg-white rounded-2xl shadow-md p-4 flex flex-col items-center justify-center gap-2 border border-rose-200 min-h-[128px]">
+              <span class="text-3xl">🟨🟥</span>
+              <span class="text-sm font-extrabold text-slate-900">Sarı/Kırmızı Kart</span>
+              <span id="gridBadgeCards" class="text-xs font-bold px-3 py-0.5 rounded-full bg-rose-100 text-rose-800">0</span>
             </button>
 
-            <button type="button" onclick="openAdminSection('cards')" class="btn-tap bg-white rounded-2xl shadow-md p-3.5 flex flex-col items-center justify-center gap-1.5 border border-rose-200 min-h-[104px]">
-              <span class="text-2xl">🟨🟥</span>
-              <span class="text-xs font-extrabold text-slate-900">Sarı/Kırmızı Kart</span>
-              <span id="gridBadgeCards" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">0</span>
+            <button type="button" onclick="openAdminSection('schedule')" class="btn-tap bg-white rounded-2xl shadow-md p-4 flex flex-col items-center justify-center gap-2 border border-emerald-200 min-h-[128px]">
+              <span class="text-3xl">🕒</span>
+              <span class="text-sm font-extrabold text-slate-900">Saatler</span>
+              <span id="gridBadgeSchedule" class="text-[11px] font-bold px-3 py-0.5 rounded-full bg-slate-100 text-slate-700">Ayar</span>
             </button>
 
-            <button type="button" onclick="openAdminSection('schedule')" class="btn-tap bg-white rounded-2xl shadow-md p-3.5 flex flex-col items-center justify-center gap-1.5 border border-emerald-200 min-h-[104px]">
-              <span class="text-2xl">🕒</span>
-              <span class="text-xs font-extrabold text-slate-900">Saatler</span>
-              <span id="gridBadgeSchedule" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Ayar</span>
+            <button type="button" onclick="openAdminSection('pins')" class="btn-tap bg-white rounded-2xl shadow-md p-4 flex flex-col items-center justify-center gap-2 border border-amber-200 min-h-[128px]">
+              <span class="text-3xl">🔑</span>
+              <span class="text-sm font-extrabold text-slate-900">PIN</span>
+              <span id="gridBadgePins" class="text-xs font-bold px-3 py-0.5 rounded-full bg-amber-100 text-amber-800">0</span>
             </button>
 
-            <button type="button" onclick="openAdminSection('pins')" class="btn-tap bg-white rounded-2xl shadow-md p-3.5 flex flex-col items-center justify-center gap-1.5 border border-amber-200 min-h-[104px]">
-              <span class="text-2xl">🔑</span>
-              <span class="text-xs font-extrabold text-slate-900">PIN</span>
-              <span id="gridBadgePins" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">0</span>
-            </button>
-
-            <button type="button" onclick="toggleAdminView()" class="btn-tap bg-white rounded-2xl shadow-md p-3.5 flex flex-col items-center justify-center gap-1.5 border border-sky-200 min-h-[104px]">
-              <span class="text-2xl">👁️</span>
-              <span class="text-xs font-extrabold text-slate-900">Vitrin</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">Önizle</span>
-            </button>
-
-            <button type="button" onclick="openAdminSection('reset')" class="btn-tap bg-white rounded-2xl shadow-md p-3.5 flex flex-col items-center justify-center gap-1.5 border border-slate-200 min-h-[104px]">
-              <span class="text-2xl">🧹</span>
-              <span class="text-xs font-extrabold text-slate-900">Sıfırla</span>
-              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700">Temizle</span>
+            <button type="button" onclick="openAdminSection('reset')" class="btn-tap bg-white rounded-2xl shadow-md p-4 flex flex-col items-center justify-center gap-2 border border-slate-200 min-h-[128px]">
+              <span class="text-3xl">🧹</span>
+              <span class="text-sm font-extrabold text-slate-900">Sıfırla</span>
+              <span class="text-[11px] font-bold px-3 py-0.5 rounded-full bg-slate-100 text-slate-700">Temizle</span>
             </button>
           </div>
         </div>
