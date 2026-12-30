@@ -845,20 +845,20 @@
           </button>
         </div>
 
-        <!-- İki Sekmeli Vitrin: Canlı Mezat / Sabit Mağaza -->
+        <!-- İki Sekmeli Vitrin: Sabit Mağaza (Sol / Varsayılan) / Canlı Mezat (Sağ) -->
         <div class="grid grid-cols-2 gap-2 bg-white/15 p-1.5 rounded-2xl backdrop-blur-sm border border-white/20">
-          <button type="button" id="storeTabMezat" onclick="switchStoreTab('mezat')" class="btn-tap relative py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-emerald-800 shadow transition">
-            🔥 Canlı Mezat
-            <span id="badgeNewMezat" class="hidden ml-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[11px] font-black shadow">0</span>
-          </button>
-          <button type="button" id="storeTabMagaza" onclick="switchStoreTab('magaza')" class="btn-tap relative py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-white/95 hover:bg-white/10 transition">
+          <button type="button" id="storeTabMagaza" onclick="switchStoreTab('magaza')" class="btn-tap relative py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-emerald-800 shadow transition">
             🛍️ Sabit Mağaza
             <span id="badgeNewMagaza" class="hidden ml-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[11px] font-black shadow">0</span>
+          </button>
+          <button type="button" id="storeTabMezat" onclick="switchStoreTab('mezat')" class="btn-tap relative py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold text-white/95 hover:bg-white/10 transition">
+            🔥 Canlı Mezat
+            <span id="badgeNewMezat" class="hidden ml-1 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-rose-600 text-white text-[11px] font-black shadow">0</span>
           </button>
         </div>
 
         <div class="bg-white rounded-2xl shadow-md px-4 py-3 flex items-center justify-between">
-          <h2 id="storeSectionTitle" class="text-sm sm:text-base font-extrabold text-slate-900">Canlı Mezat Ürünleri</h2>
+          <h2 id="storeSectionTitle" class="text-sm sm:text-base font-extrabold text-slate-900">Sabit Mağaza Ürünleri</h2>
           <span id="totalOrderBadge" class="hidden text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">Toplam Sipariş: 0</span>
         </div>
 
@@ -951,9 +951,9 @@
         openAdminSection('home');
         renderAll();
       } else {
-        currentStoreTab = 'mezat';
+        currentStoreTab = 'magaza';
         currentStoreSubCategory = 'all';
-        switchStoreTab('mezat');
+        switchStoreTab('magaza');
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1221,7 +1221,7 @@
                 <div class="font-bold text-slate-900 truncate">
                   ${isCust ? `${u.phone} (${u.customerCode || 'Müşteri'})` : 'Misafir Ziyaretçi'}
                 </div>
-                <div class="text-[11px] text-slate-600">Bölüm: <strong>${u.tab || 'Canlı Mezat'}</strong></div>
+                <div class="text-[11px] text-slate-600">Bölüm: <strong>${u.tab || 'Sabit Mağaza'}</strong></div>
               </div>
             </div>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white text-emerald-800 border border-emerald-200 shrink-0">${timeLabel}</span>
@@ -1430,7 +1430,7 @@
     let editSelectedColors = [];
     let customerSelectedProductColor = {};
     let currentStoreSubCategory = 'all';
-    let currentStoreTab = 'mezat';
+    let currentStoreTab = 'magaza';
     let adminViewingStore = false;
     let currentAdminSection = 'home';
     let audioCtx = null;
@@ -1870,7 +1870,7 @@
 
     function switchStoreTab(tab) {
       playClickSound();
-      currentStoreTab = tab === 'magaza' ? 'magaza' : 'mezat';
+      currentStoreTab = tab === 'mezat' ? 'mezat' : 'magaza';
       const btnMezat = document.getElementById('storeTabMezat');
       const btnMagaza = document.getElementById('storeTabMagaza');
       const title = document.getElementById('storeSectionTitle');
