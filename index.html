@@ -10,8 +10,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="TEKNOLOCYA" />
   <meta name="application-name" content="TEKNOLOCYA" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="/IMG_7729.png" />
-  <link id="faviconIcon" rel="icon" type="image/png" href="/IMG_7729.png" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="https://teknolocya.com/IMG_7729.png" />
+  <link rel="shortcut icon" type="image/png" href="https://teknolocya.com/IMG_7729.png" />
+  <link id="faviconIcon" rel="icon" type="image/png" sizes="192x192" href="https://teknolocya.com/IMG_7729.png" />
+  <link rel="icon" type="image/png" sizes="48x48" href="https://teknolocya.com/IMG_7729.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@700;800;900&display=swap" rel="stylesheet" />
@@ -200,6 +202,25 @@
   <!-- Gerçek Sesli Karşılama Dosyası (iPhone Safari uyumlu görünmez video oynatıcı) -->
   <video id="welcomeAudio" src="/hosgeldin.MOV" preload="auto" playsinline webkit-playsinline style="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-9999px;"></video>
 
+  <!-- Çift Onaylı Ürün Silme Güvenlik Modalı -->
+  <div id="deleteProductConfirmModal" class="order-confirm-backdrop hidden" role="dialog" aria-modal="true" aria-label="Ürün Silme Onayı">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-5 text-center space-y-3 border-2 border-rose-200">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-rose-100 text-rose-700 flex items-center justify-center text-3xl font-black">
+        🗑️
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-900">Ürünü silmek istiyor musunuz?</h3>
+      <p id="deleteProductConfirmDesc" class="text-xs sm:text-sm text-slate-700 font-semibold leading-relaxed"></p>
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="closeDeleteProductModal()" class="btn-tap py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-sm">
+          Vazgeç
+        </button>
+        <button type="button" onclick="executeConfirmedDeleteProduct()" class="btn-tap py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow">
+          Evet, Sil
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Çift Onaylı Sıfırlama Güvenlik Modalı -->
   <div id="resetConfirmModal" class="order-confirm-backdrop hidden" role="dialog" aria-modal="true" aria-label="Sıfırlama Onayı">
     <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-5 text-center space-y-3 border-2 border-rose-200">
@@ -234,7 +255,7 @@
 
       <div id="editProductMediaPreview" class="hidden grid grid-cols-3 gap-2"></div>
 
-      <form id="editProductForm" onsubmit="saveEditedProduct(event)" class="space-y-3 text-left">
+      <form id="editProductForm" onsubmit="saveEditedProduct(event)" onkeydown="preventEnterSubmit(event)" class="space-y-3 text-left">
         <input type="hidden" id="editProdId" />
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Ürün Adı</label>
@@ -471,7 +492,7 @@
   <div id="appScreen" class="hidden flex-1 flex flex-col w-full max-w-full overflow-x-hidden">
     <header class="sticky top-0 z-40 brand-gradient safe-header text-white shadow-lg w-full">
       <div class="max-w-3xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" onclick="goHomeFromHeader()" class="btn-tap flex items-center gap-2.5 min-w-0 text-left" aria-label="Ana Ekrana Dön">
           <div class="w-10 h-10 shrink-0 rounded-xl bg-black/25 border border-white/30 flex items-center justify-center">
             <svg viewBox="0 0 120 120" class="w-7 h-7" aria-hidden="true">
               <path d="M 32 22 L 106 22 L 97 39 Q 94 43 87 43 L 68 43 L 49 92 Q 46 98 38 98 L 22 98 L 41 43 L 22 43 Q 15 43 18 37 L 23 28 Q 26 22 32 22 Z" fill="#FFFFFF" />
@@ -505,7 +526,7 @@
             </svg>
             <div id="userBadge" class="text-[11px] text-white/90 truncate mt-0.5">Yükleniyor...</div>
           </div>
-        </div>
+        </button>
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="toggleViewBtn" onclick="toggleAdminView()" class="btn-tap hidden px-2.5 py-1.5 rounded-lg bg-white/20 hover:bg-white/30 text-xs font-bold border border-white/25">
             Vitrin
@@ -648,7 +669,7 @@
             <span id="cloudStatusBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Bulut Aktif</span>
           </div>
 
-          <form id="addProductForm" onsubmit="handleAddProduct(event)" class="space-y-3">
+          <form id="addProductForm" onsubmit="handleAddProduct(event)" onkeydown="preventEnterSubmit(event)" class="space-y-3">
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">Ürün Adı</label>
               <input type="text" name="name" required placeholder="Örn: Kablosuz Bluetooth Hoparlör" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
@@ -706,7 +727,7 @@
             <div class="p-3.5 rounded-xl border-2 border-dashed border-emerald-300 bg-emerald-50/60 space-y-2">
               <div class="text-xs font-extrabold text-emerald-900">Fotoğraf ve Video Seç (HD · Tek seferde sınırsız çoklu seçim)</div>
               <input type="file" id="multiMediaInput" multiple accept="image/*,video/*" onchange="handleMultiMediaSelect(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-700 file:text-white hover:file:bg-emerald-800" />
-              <p class="text-[11px] text-slate-600">Arşivden istediğin kadar foto ve videoyu aynı anda seç; doğrudan <strong>Cloudinary</strong> bulutuna ücretsiz ve HD kalitede yüklenir.</p>
+              <p class="text-[11px] text-slate-600">Arşivden istediğin kadar foto ve videoyu aynı anda seç; doğrudan <strong>Cloudinary</strong> bulutuna hızlı ve optimize olarak yüklenir.</p>
             </div>
 
             <div id="mediaPreviewBox" class="hidden space-y-2">
@@ -767,7 +788,7 @@
         <div id="customerCardBanner" class="hidden rounded-2xl p-3.5 text-xs sm:text-sm font-bold shadow"></div>
         <div id="auctionStatusBanner" class="hidden rounded-2xl p-3.5 text-xs sm:text-sm font-bold shadow text-center"></div>
 
-        <!-- Müşteri Bildirim Kutusu (Sadece Müşteri / Misafir Vitrininde Görünür) -->
+        <!-- Müşteri Bildirim Kutusu (Sadece Müşteri Giriş Yaptıktan Sonra Görünür) -->
         <div id="customerNotifyCard" class="hidden bg-white/95 rounded-2xl shadow-md p-3.5 flex items-center justify-between gap-3 border border-emerald-200">
           <div class="min-w-0">
             <div class="text-xs sm:text-sm font-extrabold text-slate-900">🔔 Yeni Ürün Bildirimleri</div>
@@ -855,8 +876,41 @@
     const CLOUDINARY_UPLOAD_PRESET = 'teknolocya';
 
     let pendingResetClearProducts = null;
+    let pendingDeleteProductId = null;
     let knownProductIdsInitialized = false;
     let lastKnownProductIds = new Set();
+
+    // Form alanlarında Enter/Geç tuşuna basıldığında ürünü kaydetmek yerine alt alana geç
+    function preventEnterSubmit(e) {
+      if (e.key === 'Enter' && e.target && e.target.tagName !== 'TEXTAREA' && e.target.type !== 'submit') {
+        e.preventDefault();
+        const form = e.currentTarget;
+        const focusables = Array.from(form.querySelectorAll('input, select, textarea')).filter(
+          el => !el.disabled && el.type !== 'hidden' && el.type !== 'file' && el.offsetParent !== null
+        );
+        const idx = focusables.indexOf(e.target);
+        if (idx >= 0 && idx < focusables.length - 1) {
+          focusables[idx + 1].focus();
+        }
+      }
+    }
+
+    // Sol üst logo / yazı tıklandığında ana ekrana dön
+    function goHomeFromHeader() {
+      playClickSound();
+      if (session?.role === 'admin') {
+        adminViewingStore = false;
+        const toggleViewBtn = document.getElementById('toggleViewBtn');
+        if (toggleViewBtn) toggleViewBtn.textContent = 'Vitrin';
+        openAdminSection('home');
+        renderAll();
+      } else {
+        currentStoreTab = 'mezat';
+        currentStoreSubCategory = 'all';
+        switchStoreTab('mezat');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
     function isCustomerNotifyEnabled() {
       try {
@@ -917,12 +971,13 @@
       } catch (e) {}
     }
 
+    // Bildirimleri aç kartı SADECE müşteri giriş yaptıktan sonra görünsün (misafir ve yöneticiye gizli)
     function updateCustomerNotifyUI() {
       const card = document.getElementById('customerNotifyCard');
       const btn = document.getElementById('customerNotifyToggleBtn');
       const desc = document.getElementById('customerNotifyDesc');
       if (!card || !btn || !desc) return;
-      if (session?.role === 'admin') {
+      if (session?.role !== 'customer') {
         card.classList.add('hidden');
         return;
       }
@@ -1014,7 +1069,7 @@
       }
       const newlyAdded = (products || []).filter(p => !lastKnownProductIds.has(p.id));
       lastKnownProductIds = currentIds;
-      if (newlyAdded.length && session?.role !== 'admin') {
+      if (newlyAdded.length && session?.role === 'customer') {
         const notifyOn = isCustomerNotifyEnabled();
         if (notifyOn) {
           playNewProductAlertSound();
@@ -1025,7 +1080,7 @@
           showToast(msg);
           if ('Notification' in window && Notification.permission === 'granted') {
             try {
-              new Notification('TEKNOLOCYAİLESİ', { body: msg, icon: '/IMG_7729.png' });
+              new Notification('TEKNOLOCYAİLESİ', { body: msg, icon: 'https://teknolocya.com/IMG_7729.png' });
             } catch (e) {}
           }
         }
@@ -1888,6 +1943,14 @@
       renderMediaPreview();
     }
 
+    function clearMediaDraft() {
+      draftMediaItems.forEach(i => { if (i.previewUrl) URL.revokeObjectURL(i.previewUrl); });
+      draftMediaItems = [];
+      const input = document.getElementById('multiMediaInput');
+      if (input) input.value = '';
+      renderMediaPreview();
+    }
+
     function handleEditMultiMediaSelect(e) {
       const files = Array.from(e.target.files || []);
       if (!files.length) return;
@@ -2028,7 +2091,8 @@
       `).join('');
     }
 
-    function compressImageIfNeeded(file, maxWidth = 1400, quality = 0.82) {
+    // Hızlı yükleme için optimize edilmiş görsel sıkıştırma (960px, 0.72 kalite)
+    function compressImageIfNeeded(file, maxWidth = 960, quality = 0.72) {
       return new Promise((resolve) => {
         if (!file || !file.type.startsWith('image/')) return resolve(file);
         const img = new Image();
@@ -2086,6 +2150,7 @@
       });
     }
 
+    // Zaman aşımlı (donmayan) Cloudinary yüklemesi
     async function uploadSingleToCloudinary(item) {
       const resourceType = item.isVideo ? 'video' : 'image';
       const fileToUpload = item.isVideo ? item.file : await compressImageIfNeeded(item.file);
@@ -2095,12 +2160,19 @@
       formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
 
       const endpoint = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`;
-      const response = await fetch(endpoint, { method: 'POST', body: formData });
-      if (!response.ok) throw new Error(`Cloudinary yükleme hatası (${response.status})`);
+      const controller = new AbortController();
+      const timeoutMs = item.isVideo ? 45000 : 15000;
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-      const data = await response.json();
-      if (!data.secure_url) throw new Error('Cloudinary secure_url dönmedi.');
-      return { isVideo: item.isVideo, url: data.secure_url };
+      try {
+        const response = await fetch(endpoint, { method: 'POST', body: formData, signal: controller.signal });
+        if (!response.ok) throw new Error(`Cloudinary yükleme hatası (${response.status})`);
+        const data = await response.json();
+        if (!data.secure_url) throw new Error('Cloudinary secure_url dönmedi.');
+        return { isVideo: item.isVideo, url: data.secure_url };
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     async function uploadDraftMedia(productId) {
@@ -2123,6 +2195,7 @@
       renderProductMediaBox(productId);
     }
 
+    // Küçük kartta object-cover ile siyah kenarlar tamamen doldurulur
     function renderProductMediaBox(productId) {
       const box = document.getElementById(`media_box_${productId}`);
       const entry = productMediaRegistry[productId];
@@ -2143,8 +2216,8 @@
           ${showArrows ? `<button type="button" aria-label="Önceki" onclick="slideMedia('${productId}', -1)" class="media-nav-btn media-nav-prev">‹</button>` : ''}
           <div class="media-slide w-full" ontouchstart="onMediaTouchStart(event)" ontouchend="onMediaTouchEnd(event, '${productId}')">
             ${current.type === 'vid'
-              ? `<video src="${current.url}#t=0.1" controls preload="metadata" playsinline class="w-full h-full object-contain"></video>`
-              : `<img src="${current.url}" alt="${entry.title}" onclick="openMediaLightbox('${productId}', ${idx})" class="w-full h-full object-contain cursor-zoom-in" />`
+              ? `<video src="${current.url}#t=0.1" controls preload="metadata" playsinline class="w-full h-full object-cover"></video>`
+              : `<img src="${current.url}" alt="${entry.title}" onclick="openMediaLightbox('${productId}', ${idx})" class="w-full h-full object-cover cursor-zoom-in" />`
             }
             <span class="absolute top-2 left-2 text-[10px] font-bold px-2 py-0.5 rounded bg-black/75 text-emerald-300">
               ${kindLabel} ${idx + 1}/${total}
@@ -2281,49 +2354,71 @@
 
       try {
         if (draftMediaItems.length) uploaded = await uploadDraftMedia(productId);
+
+        state.products.unshift({
+          id: productId,
+          productCode,
+          name,
+          category,
+          subCategory,
+          price: cashPrice,
+          cashPrice,
+          cardPrice,
+          stock,
+          description,
+          colors: [...addSelectedColors],
+          images: uploaded.images,
+          videos: uploaded.videos
+        });
+
+        const ok = await saveState();
+        if (!ok) {
+          state.products.shift();
+        } else {
+          e.target.reset();
+          toggleSubCategoryField('add');
+          addSelectedColors = [];
+          renderColorPicker('addProdColorsContainer', addSelectedColors, 'add');
+          clearMediaDraft();
+          showToast('Ürün buluta yüklendi ve canlı yayına alındı.');
+        }
       } catch (err) {
         console.warn('Upload error:', err);
-        showToast('Medya Cloudinary bulutuna yüklenemedi. Lütfen tekrar deneyin.');
+        const isTimeout = err && err.name === 'AbortError';
+        showToast(isTimeout ? 'Yükleme zaman aşımına uğradı. Lütfen tekrar deneyin.' : 'Medya buluta yüklenemedi. Lütfen tekrar deneyin.');
+      } finally {
         btn.disabled = false;
         btn.textContent = 'Ürünü Yayına Al';
-        return;
+        renderAll();
       }
-
-      state.products.unshift({
-        id: productId,
-        productCode,
-        name,
-        category,
-        subCategory,
-        price: cashPrice,
-        cashPrice,
-        cardPrice,
-        stock,
-        description,
-        colors: [...addSelectedColors],
-        images: uploaded.images,
-        videos: uploaded.videos
-      });
-
-      const ok = await saveState();
-      if (!ok) {
-        state.products.shift();
-      } else {
-        e.target.reset();
-        toggleSubCategoryField('add');
-        addSelectedColors = [];
-        renderColorPicker('addProdColorsContainer', addSelectedColors, 'add');
-        clearMediaDraft();
-        showToast('Ürün buluta yüklendi ve canlı yayına alındı.');
-      }
-
-      btn.disabled = false;
-      btn.textContent = 'Ürünü Yayına Al';
-      renderAll();
     }
 
-    async function deleteProduct(productId) {
+    // Çift onaylı ürün silme
+    function deleteProduct(productId) {
       playClickSound();
+      if (session?.role !== 'admin') return;
+      const prod = (state.products || []).find(p => p.id === productId);
+      pendingDeleteProductId = productId;
+      const desc = document.getElementById('deleteProductConfirmDesc');
+      if (desc) {
+        desc.textContent = prod
+          ? `"${prod.name}" ürününü yayından kaldırmak istediğinizden emin misiniz?`
+          : 'Bu ürünü yayından kaldırmak istediğinizden emin misiniz?';
+      }
+      document.getElementById('deleteProductConfirmModal')?.classList.remove('hidden');
+    }
+
+    function closeDeleteProductModal() {
+      playClickSound();
+      pendingDeleteProductId = null;
+      document.getElementById('deleteProductConfirmModal')?.classList.add('hidden');
+    }
+
+    async function executeConfirmedDeleteProduct() {
+      playClickSound();
+      if (!pendingDeleteProductId) return;
+      const productId = pendingDeleteProductId;
+      closeDeleteProductModal();
       state.products = state.products.filter(p => p.id !== productId);
       await saveState();
       renderAll();
@@ -2410,37 +2505,34 @@
         if (editDraftMediaItems.length) {
           newlyUploaded = await uploadMediaListToCloudinary(editDraftMediaItems);
         }
+
+        prod.name = name;
+        prod.category = category;
+        prod.subCategory = subCategory;
+        prod.price = cashPrice;
+        prod.cashPrice = cashPrice;
+        prod.cardPrice = cardPrice;
+        prod.stock = stock;
+        prod.description = description;
+        prod.colors = [...editSelectedColors];
+        prod.images = [...editExistingImages, ...newlyUploaded.images];
+        prod.videos = [...editExistingVideos, ...newlyUploaded.videos];
+
+        const ok = await saveState();
+        if (ok) {
+          closeEditProductModal();
+          renderAll();
+          showToast('Ürün bilgileri ve medyaları güncellendi.');
+        }
       } catch (err) {
         console.warn('Edit media upload error:', err);
-        showToast('Yeni medyalar Cloudinary bulutuna yüklenemedi. Tekrar deneyin.');
+        const isTimeout = err && err.name === 'AbortError';
+        showToast(isTimeout ? 'Yükleme zaman aşımına uğradı. Tekrar deneyin.' : 'Yeni medyalar Cloudinary bulutuna yüklenemedi. Tekrar deneyin.');
+      } finally {
         if (btn) {
           btn.disabled = false;
           btn.textContent = 'Değişiklikleri Kaydet';
         }
-        return;
-      }
-
-      prod.name = name;
-      prod.category = category;
-      prod.subCategory = subCategory;
-      prod.price = cashPrice;
-      prod.cashPrice = cashPrice;
-      prod.cardPrice = cardPrice;
-      prod.stock = stock;
-      prod.description = description;
-      prod.colors = [...editSelectedColors];
-      prod.images = [...editExistingImages, ...newlyUploaded.images];
-      prod.videos = [...editExistingVideos, ...newlyUploaded.videos];
-
-      const ok = await saveState();
-      if (btn) {
-        btn.disabled = false;
-        btn.textContent = 'Değişiklikleri Kaydet';
-      }
-      if (ok) {
-        closeEditProductModal();
-        renderAll();
-        showToast('Ürün bilgileri ve medyaları güncellendi.');
       }
     }
 
