@@ -3150,7 +3150,7 @@
         if (dy >= THRESHOLD && window.scrollY <= 0) {
           isRefreshing = true;
           indicator.classList.add('visible', 'refreshing');
-          indicator.style.transform = 'translateX(-50%) translateY(16px)';
+          indicator.style.transform = `translateX(-50%) translateY(16px)`;
           ptrText.textContent = 'Yenileniyor...';
           try {
             state = await loadState();
@@ -3242,39 +3242,79 @@
       });
     }
 
-    // İlk kullanıcı etkileşiminde /hosgeldin.MOV sesini 1 kez çalar ve bitince müziğin devam etmesi için odağı serbest bırakır
+    // Arka plan müziğini (Spotify/Apple Music vb.) kesmeden çalmak için Web Audio API kullanır
     function initWelcomeAudio() {
       let played = false;
+      let bufferPromise = null;
+
+      // Ses oturumunu "ambient" (ortam sesi) yap — iOS'ta arka plan müziğini durdurmaz
+      try {
+        if (navigator.audioSession && 'type' in navigator.audioSession) {
+          navigator.audioSession.type = 'ambient';
+        }
+      } catch (e) {}
+
+      const loadBuffer = (ctx) => {
+        if (bufferPromise) return bufferPromise;
+        bufferPromise = fetch('/hosgeldin.MOV')
+          .then(res => res.arrayBuffer())
+          .then(arr => ctx.decodeAudioData(arr));
+        return bufferPromise;
+      };
+
       const tryPlay = () => {
         if (played) return;
-        const media = document.getElementById('welcomeAudio');
-        if (!media) return;
-        media.onended = () => {
-          try {
-            media.pause();
-            media.removeAttribute('src');
-            media.load();
-          } catch (e) {}
-        };
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+
         try {
-          media.muted = false;
-          media.volume = 1;
+          if (navigator.audioSession && 'type' in navigator.audioSession) {
+            navigator.audioSession.type = 'ambient';
+          }
         } catch (e) {}
-        const playPromise = media.play();
-        if (playPromise && typeof playPromise.then === 'function') {
-          playPromise
-            .then(() => {
+
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+
+        loadBuffer(audioCtx)
+          .then((audioBuffer) => {
+            if (played) return;
+            const source = audioCtx.createBufferSource();
+            source.buffer = audioBuffer;
+            const gainNode = audioCtx.createGain();
+            gainNode.gain.value = 1;
+            source.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            source.onended = () => {
+              try {
+                source.disconnect();
+                gainNode.disconnect();
+              } catch (e) {}
+            };
+            source.start(0);
+            played = true;
+            cleanup();
+          })
+          .catch(() => {
+            // Decode başarısız olursa bir kez yedek olarak <video> ile dene
+            const media = document.getElementById('welcomeAudio');
+            if (!media) return;
+            media.onended = () => {
+              try {
+                media.pause();
+                media.removeAttribute('src');
+                media.load();
+              } catch (e) {}
+            };
+            media.play().then(() => {
               played = true;
               cleanup();
-            })
-            .catch(() => {
-              // Tarayıcı henüz izin vermediyse bir sonraki dokunuşta tekrar dener
-            });
-        } else {
-          played = true;
-          cleanup();
-        }
+            }).catch(() => {});
+          });
       };
+
       const cleanup = () => {
         document.removeEventListener('pointerdown', tryPlay, true);
         document.removeEventListener('touchend', tryPlay, true);
