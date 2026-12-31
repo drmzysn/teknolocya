@@ -902,6 +902,8 @@
               currentWheelRotation = targetAngle;
               const cv = document.getElementById('wheelCanvas');
               if (cv) cv.style.transform = `rotate(${currentWheelRotation}deg)`;
+              playWheelSpinTicks(4000);
+              setTimeout(() => playWheelWinFanfare(), 4100);
             }
           }
           handleIncomingProductsForNotifications(state.products);
@@ -918,22 +920,101 @@
       toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
     }
 
+    // Mobil tarayıcılarda (özellikle iPhone Safari) AudioContext kilidini açar
+    function unlockAudioContext() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const buf = audioCtx.createBuffer(1, 1, 22050);
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        src.connect(audioCtx.destination);
+        src.start(0);
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
     function playClickSound() {
       try {
-        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-        if (!audioCtx) audioCtx = new AC(); if (audioCtx.state === 'suspended') audioCtx.resume();
-        const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        const ctx = unlockAudioContext(); if (!ctx) return;
+        const now = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain();
         osc.type = 'triangle'; osc.frequency.setValueAtTime(520, now);
         gain.gain.setValueAtTime(0.08, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-        osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + 0.07);
+        osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + 0.07);
       } catch (e) {}
     }
 
-    function formatRemainingTime(ms) {
-      const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
-      if (d > 0) return `${d}g ${String(h).padStart(2,'0')}s ${String(m).padStart(2,'0')}d`;
-      if (h > 0) return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
-      return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`;
+    // Çark dönerken yavaşlayan tık-tık sesi
+    function playWheelSpinTicks(durationMs = 4000) {
+      try {
+        const ctx = unlockAudioContext(); if (!ctx) return;
+        let elapsed = 0;
+        const step = () => {
+          if (elapsed >= durationMs - 80) return;
+          if (ctx.state === 'suspended') ctx.resume();
+          const progress = elapsed / durationMs;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(920 - progress * 280, now);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.055);
+          const nextDelay = 55 + Math.pow(progress, 2) * 280;
+          elapsed += nextDelay;
+          setTimeout(step, nextDelay);
+        };
+        step();
+      } catch (e) {}
+    }
+
+    // Kazanma anında sürpriz melodisi + hafif alkış efekti
+    function playWheelWinFanfare() {
+      try {
+        const ctx = unlockAudioContext(); if (!ctx) return;
+        const now = ctx.currentTime;
+        // Sürpriz/kutlama akoru (Do-Mi-Sol-Do)
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.11);
+          gain.gain.setValueAtTime(0.24, now + i * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.5);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.11);
+          osc.stop(now + i * 0.11 + 0.52);
+        });
+        // Hafif alkış (filtrelenmiş kısa gürültü patlamaları)
+        for (let c = 0; c < 6; c++) {
+          const t = now + 0.18 + c * 0.14 + Math.random() * 0.04;
+          const bufLen = Math.floor(ctx.sampleRate * 0.07);
+          const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let j = 0; j < bufLen; j++) data[j] = (Math.random() * 2 - 1) * Math.exp(-j / (bufLen * 0.35));
+          const noise = ctx.createBufferSource();
+          noise.buffer = buf;
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = 1200 + Math.random() * 600;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.14, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+          noise.connect(filter);
+          filter.connect(g);
+          g.connect(ctx.destination);
+          noise.start(t);
+        }
+      } catch (e) {}
     }
 
     function isCardOrder(o) { const pt = String(o?.paymentType || '').toLowerCase(); return pt.includes('kredi') || pt.includes('kart'); }
@@ -1108,8 +1189,10 @@
       currentWheelRotation = targetAngle;
       const canvas = document.getElementById('wheelCanvas');
       if (canvas) canvas.style.transform = `rotate(${currentWheelRotation}deg)`;
+      playWheelSpinTicks(4000);
 
       setTimeout(async () => {
+        playWheelWinFanfare();
         const winRecord = { id: 'win_' + Date.now(), phone: winner.phone, customerCode: winner.customerCode, createdAt: new Date().toLocaleString('tr-TR') };
         if (!Array.isArray(state.wheelWins)) state.wheelWins = [];
         state.wheelWins.unshift(winRecord);
@@ -1465,6 +1548,8 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
+      document.addEventListener('pointerdown', unlockAudioContext, { once: true, passive: true });
+      document.addEventListener('touchend', unlockAudioContext, { once: true, passive: true });
       renderColorPicker('addProdColorsContainer', addSelectedColors, 'add');
       initCategoryDragScroll();
       state = await loadState();
