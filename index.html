@@ -870,7 +870,8 @@
       return {
         products: [], orders: [], pins: {}, customerCodes: {}, customerCards: {}, pinResetRequests: [],
         auctionSchedule: { startMs: 0, endMs: 0 }, nextOrderNum: 1001,
-        wheelEnabled: true, wheelParticipants: [], wheelLastWinner: null, wheelWins: [], wheelSpinId: null, wheelSpinAt: 0
+        wheelEnabled: true, wheelParticipants: [], wheelLastWinner: null, wheelWins: [],
+        wheelSpinId: null, wheelSpinAt: 0, wheelSpinTargetAngle: 0, wheelSpinWinner: null
       };
     }
 
@@ -897,7 +898,8 @@
               document.getElementById('wheelResultBox')?.classList.add('hidden');
               const st = document.getElementById('wheelStatusText');
               if (st) st.textContent = '🎡 Yönetici çarkı çevirdi, şanslı kazanan seçiliyor...';
-              currentWheelRotation += 360 * 6 + Math.floor(Math.random() * 360);
+              const targetAngle = Number(state.wheelSpinTargetAngle || (360 * 6));
+              currentWheelRotation = targetAngle;
               const cv = document.getElementById('wheelCanvas');
               if (cv) cv.style.transform = `rotate(${currentWheelRotation}deg)`;
             }
@@ -1005,11 +1007,15 @@
 
     // CANLI ÇEKİLİŞ ÇARKI FONKSİYONLARI
     function getWheelParticipants() { return Array.isArray(state.wheelParticipants) ? state.wheelParticipants : []; }
+    function getWheelDisplayCount() {
+      const len = getWheelParticipants().length;
+      return Math.max(8, Math.min(len || 8, 24));
+    }
     function drawGiftWheel() {
       const canvas = document.getElementById('wheelCanvas'); if (!canvas) return;
       const ctx = canvas.getContext('2d'), participants = getWheelParticipants();
       const colors = ['#0d6e4e', '#f59e0b', '#e11d48', '#2563eb', '#9333ea', '#059669', '#ea580c', '#0891b2'];
-      const displayCount = Math.max(8, Math.min(participants.length || 8, 24)), arc = (2 * Math.PI) / displayCount;
+      const displayCount = getWheelDisplayCount(), arc = (2 * Math.PI) / displayCount;
       ctx.clearRect(0, 0, 260, 260);
       for (let i = 0; i < displayCount; i++) {
         ctx.beginPath(); ctx.fillStyle = colors[i % colors.length]; ctx.moveTo(130, 130); ctx.arc(130, 130, 128, i * arc, (i + 1) * arc); ctx.fill();
@@ -1033,19 +1039,31 @@
       }
       const resBox = document.getElementById('wheelResultBox');
       if (state.wheelLastWinner) {
-        resBox.textContent = `🏆 Kazanan: ${state.wheelLastWinner.customerCode || maskPhoneForPublic(state.wheelLastWinner.phone)} (${state.wheelLastWinner.createdAt})`;
+        const code = state.wheelLastWinner.customerCode || maskPhoneForPublic(state.wheelLastWinner.phone);
+        // Sadece yönetici telefon numarasını görebilir; müşteriler sadece müşteri kodunu görür
+        const winnerLabel = session?.role === 'admin'
+          ? `${state.wheelLastWinner.phone} (${code})`
+          : code;
+        resBox.textContent = `🏆 Kazanan: ${winnerLabel} (${state.wheelLastWinner.createdAt})`;
         resBox.classList.remove('hidden');
+        // İkinci kez dönmeyi engelle: Sadece sonuç metnini güncelle, çarkı yeniden döndürme
         if (lastShownWinnerId !== state.wheelLastWinner.id) {
           lastShownWinnerId = state.wheelLastWinner.id;
-          currentWheelRotation += 360 * 5 + Math.random() * 360;
-          document.getElementById('wheelCanvas').style.transform = `rotate(${currentWheelRotation}deg)`;
         }
-      } else { resBox.classList.add('hidden'); }
+      } else {
+        resBox.classList.add('hidden');
+      }
     }
     function openWheelModal() {
       if (!session) { showToast('Çekiliş çarkına katılmak için giriş yapın.'); handleHeaderAuthClick(); return; }
       if (state.wheelEnabled === false && session.role !== 'admin') { showToast('Çekiliş çarkı şu an kapalı.'); return; }
-      document.getElementById('wheelModal').classList.remove('hidden'); updateWheelModalUI();
+      document.getElementById('wheelModal').classList.remove('hidden');
+      if (state.wheelSpinTargetAngle) {
+        currentWheelRotation = Number(state.wheelSpinTargetAngle);
+        const cv = document.getElementById('wheelCanvas');
+        if (cv) cv.style.transform = `rotate(${currentWheelRotation}deg)`;
+      }
+      updateWheelModalUI();
     }
     function closeWheelModal() { document.getElementById('wheelModal').classList.add('hidden'); }
     function onWheelCenterBtnClick() { if (session?.role === 'admin') adminSpinGiftWheel(); else joinGiftWheel(); }
@@ -1068,21 +1086,40 @@
       document.getElementById('wheelModal')?.classList.remove('hidden');
       document.getElementById('wheelResultBox')?.classList.add('hidden');
       updateWheelModalUI();
+
+      // Kazananı ve o dilimin tam ok işaretinin (yukarı, 270°) altına gelecek açıyı hesapla
+      const displayCount = getWheelDisplayCount();
+      const sliceDeg = 360 / displayCount;
+      const winnerIndex = Math.floor(Math.random() * Math.min(participants.length, displayCount));
+      const winner = participants[winnerIndex];
+      const sliceCenterDeg = (winnerIndex + 0.5) * sliceDeg;
+      const desiredFinalMod = (270 - sliceCenterDeg + 360) % 360;
+      const baseTurns = Math.ceil((currentWheelRotation + 360 * 6) / 360) * 360;
+      const targetAngle = baseTurns + desiredFinalMod;
+
       const spinId = 'spin_' + Date.now();
-      state.wheelSpinId = spinId; state.wheelSpinAt = Date.now(); lastSeenSpinId = spinId;
+      state.wheelSpinId = spinId;
+      state.wheelSpinAt = Date.now();
+      state.wheelSpinTargetAngle = targetAngle;
+      state.wheelSpinWinner = { phone: winner.phone, customerCode: winner.customerCode };
+      lastSeenSpinId = spinId;
       await saveState();
-      const winner = participants[Math.floor(Math.random() * participants.length)];
-      currentWheelRotation += 360 * 6 + Math.floor(Math.random() * 360);
+
+      currentWheelRotation = targetAngle;
       const canvas = document.getElementById('wheelCanvas');
       if (canvas) canvas.style.transform = `rotate(${currentWheelRotation}deg)`;
+
       setTimeout(async () => {
         const winRecord = { id: 'win_' + Date.now(), phone: winner.phone, customerCode: winner.customerCode, createdAt: new Date().toLocaleString('tr-TR') };
         if (!Array.isArray(state.wheelWins)) state.wheelWins = [];
-        state.wheelWins.unshift(winRecord); state.wheelLastWinner = winRecord; lastShownWinnerId = winRecord.id;
+        state.wheelWins.unshift(winRecord);
+        state.wheelLastWinner = winRecord;
+        lastShownWinnerId = winRecord.id;
         await saveState();
         isWheelSpinning = false;
         if (btn) { btn.disabled = false; btn.textContent = '🎡 Çarkı Çevir (Kazananı Seç)'; }
-        renderAll(); showToast(`🏆 Kazanan: ${winner.phone} (${winRecord.customerCode})`);
+        renderAll();
+        showToast(`🏆 Kazanan: ${winner.phone} (${winRecord.customerCode})`);
       }, 4200);
     }
     async function clearWheelParticipants() { if (session?.role !== 'admin') return; state.wheelParticipants = []; await saveState(); showToast('Katılımcılar temizlendi.'); renderAll(); }
