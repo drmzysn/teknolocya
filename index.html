@@ -1640,7 +1640,6 @@
           try {
             state = await loadState();
             renderAll();
-            showToast('Güncellendi ✓');
           } catch (err) {}
           setTimeout(() => {
             indicator.classList.remove('visible', 'refreshing');
