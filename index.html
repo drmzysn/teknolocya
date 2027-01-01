@@ -780,12 +780,16 @@
       } else {
         currentStoreTab = 'magaza';
         currentStoreSubCategory = 'all';
-        switchStoreTab('magaza');
+        renderAll();
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function isCustomerNotifyEnabled() { try { return localStorage.getItem(NOTIFY_PREF_KEY) === '1'; } catch (e) { return false; } }
+    function isCustomerNotifyEnabled() {
+      if (session?.role === 'customer' && session.phone && state.customerNotifyPrefs && typeof state.customerNotifyPrefs[session.phone] === 'boolean') {
+        return state.customerNotifyPrefs[session.phone];
+      }
+      try { return localStorage.getItem(NOTIFY_PREF_KEY) === '1'; } catch (e) { return false; }
+    }
     function getSeenProductIds() { try { const r = localStorage.getItem(SEEN_PRODUCTS_KEY); return new Set(r ? JSON.parse(r) : []); } catch (e) { return new Set(); } }
     function saveSeenProductIds(set) { try { localStorage.setItem(SEEN_PRODUCTS_KEY, JSON.stringify(Array.from(set))); } catch (e) {} }
 
@@ -821,11 +825,20 @@
 
     async function toggleCustomerNotifications() {
       playClickSound();
+      if (!state.customerNotifyPrefs || typeof state.customerNotifyPrefs !== 'object') state.customerNotifyPrefs = {};
       if (isCustomerNotifyEnabled()) {
         try { localStorage.setItem(NOTIFY_PREF_KEY, '0'); } catch (e) {}
+        if (session?.role === 'customer' && session.phone) {
+          state.customerNotifyPrefs[session.phone] = false;
+          await saveState();
+        }
         updateCustomerNotifyUI(); showToast('Sesli bildirim kapatıldı.'); return;
       }
       try { localStorage.setItem(NOTIFY_PREF_KEY, '1'); } catch (e) {}
+      if (session?.role === 'customer' && session.phone) {
+        state.customerNotifyPrefs[session.phone] = true;
+        await saveState();
+      }
       if ('Notification' in window && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch (e) {} }
       playNewProductAlertSound(); updateCustomerNotifyUI(); showToast('🔔 Sesli bildirimler açıldı!');
     }
@@ -902,7 +915,7 @@
 
     function defaultState() {
       return {
-        products: [], orders: [], pins: {}, customerCodes: {}, customerCards: {}, pinResetRequests: [],
+        products: [], orders: [], pins: {}, customerCodes: {}, customerCards: {}, customerNotifyPrefs: {}, pinResetRequests: [],
         auctionSchedule: { startMs: 0, endMs: 0 }, nextOrderNum: 1001,
         wheelEnabled: true, wheelParticipants: [], wheelLastWinner: null, wheelWins: [],
         wheelSpinId: null, wheelSpinAt: 0, wheelSpinTargetAngle: 0, wheelSpinWinner: null
@@ -1551,10 +1564,21 @@
       const isAdmin = session?.role === 'admin', showAdmin = isAdmin && !adminViewingStore;
       document.getElementById('adminPanel').classList.toggle('hidden', !showAdmin);
       document.getElementById('storePanel').classList.toggle('hidden', showAdmin);
+      updateCustomerNotifyUI();
 
       // Çekiliş Çarkı Yönetim Verileri
+      const isWheelOpen = state.wheelEnabled !== false;
       const tBtn = document.getElementById('toggleWheelBtn');
-      if (tBtn) tBtn.textContent = state.wheelEnabled === false ? 'Çark: Kapalı' : 'Çark: Açık ✓';
+      if (tBtn) {
+        tBtn.textContent = isWheelOpen ? 'Çark: Açık ✓' : 'Çark: Kapalı';
+        tBtn.className = isWheelOpen
+          ? 'btn-tap px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-extrabold'
+          : 'btn-tap px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold';
+      }
+      const openWheelBtn = document.getElementById('openWheelBtn');
+      if (openWheelBtn) {
+        openWheelBtn.className = 'btn-tap w-full rounded-2xl bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white p-3.5 shadow-lg border border-amber-200/60 flex items-center justify-between gap-3';
+      }
       const wp = getWheelParticipants();
       const gw = document.getElementById('gridBadgeWheel'); if (gw) gw.textContent = String(wp.length);
       document.getElementById('adminWheelCount').textContent = String(wp.length);
