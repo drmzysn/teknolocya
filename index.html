@@ -40,12 +40,12 @@
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0; padding: 0; width: 100%; max-width: 100vw; overflow-x: hidden;
+      margin: 0; padding: 0; width: 100%; max-width: 100vw;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #051812;
       background: linear-gradient(155deg, #051812 0%, #093a2b 48%, #472811 100%);
       background-attachment: fixed; min-height: 100vh; color: #0f172a;
-      overscroll-behavior-y: none;
+      overscroll-behavior-y: auto;
     }
     input, select, textarea { font-size: 16px !important; }
     .brand-font { font-family: 'Orbitron', sans-serif; letter-spacing: 0.06em; }
@@ -851,13 +851,33 @@
       updateNewProductBadges();
     }
 
+    // Ana ekrandaki uygulama ikonuna WhatsApp tarzı kırmızı sayı rozeti (Badge) ekler / temizler
+    function updateAppIconBadge(count) {
+      try {
+        const n = Math.max(0, Number(count || 0));
+        if ('setAppBadge' in navigator && 'clearAppBadge' in navigator) {
+          if (n > 0) {
+            navigator.setAppBadge(n).catch(() => {});
+          } else {
+            navigator.clearAppBadge().catch(() => {});
+          }
+        }
+      } catch (e) {}
+    }
+
     function updateNewProductBadges() {
       const bMezat = document.getElementById('badgeNewMezat'), bMagaza = document.getElementById('badgeNewMagaza');
-      if (session?.role === 'admin') { bMezat?.classList.add('hidden'); bMagaza?.classList.add('hidden'); return; }
+      if (session?.role === 'admin') {
+        bMezat?.classList.add('hidden');
+        bMagaza?.classList.add('hidden');
+        updateAppIconBadge(0);
+        return;
+      }
       const seen = getSeenProductIds(); let uMezat = 0, uMagaza = 0;
       (state.products || []).forEach(p => { if (!seen.has(p.id)) { if (p.category === 'magaza') uMagaza++; else uMezat++; } });
       if (bMezat) { bMezat.textContent = String(uMezat); bMezat.classList.toggle('hidden', uMezat <= 0); }
       if (bMagaza) { bMagaza.textContent = String(uMagaza); bMagaza.classList.toggle('hidden', uMagaza <= 0); }
+      updateAppIconBadge(uMezat + uMagaza);
     }
 
     function handleIncomingProductsForNotifications(products) {
@@ -1103,6 +1123,24 @@
     let currentStoreSubCategory = 'all', currentStoreTab = 'magaza', adminViewingStore = false, currentAdminSection = 'home';
     let audioCtx = null, productMediaRegistry = {}, productSlideIndex = {}, lightboxState = { items: [], index: 0, title: '' };
     let touchSwipeStart = { x: 0, y: 0, active: false }, unsubscribeState = null;
+    let welcomeAudioPlayed = false;
+
+    async function playWelcomeAudio() {
+      if (welcomeAudioPlayed) return;
+      try {
+        const ctx = unlockAudioContext();
+        if (!ctx) return;
+        const res = await fetch('/hosgeldin.MOV');
+        if (!res.ok) return;
+        const arr = await res.arrayBuffer();
+        const audioBuffer = await ctx.decodeAudioData(arr);
+        const source = ctx.createBufferSource();
+        source.buffer = audioBuffer;
+        source.connect(ctx.destination);
+        source.start(0);
+        welcomeAudioPlayed = true;
+      } catch (e) {}
+    }
 
     function getOrCreateCustomerCode(phone) {
       if (!phone) return '';
@@ -1655,8 +1693,8 @@
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
-      document.addEventListener('pointerdown', unlockAudioContext, { once: true, passive: true });
-      document.addEventListener('touchend', unlockAudioContext, { once: true, passive: true });
+      document.addEventListener('pointerdown', () => { unlockAudioContext(); playWelcomeAudio(); }, { once: true, passive: true });
+      document.addEventListener('touchend', () => { unlockAudioContext(); playWelcomeAudio(); }, { once: true, passive: true });
       renderColorPicker('addProdColorsContainer', addSelectedColors, 'add');
       initCategoryDragScroll();
       initPullToRefresh();
@@ -1667,6 +1705,7 @@
       presenceInterval = setInterval(sendPresenceHeartbeat, 3000);
       try { const saved = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY); if (saved) session = JSON.parse(saved); } catch (e) {}
       enterApp();
+      playWelcomeAudio();
     });
   </script>
 </body>
