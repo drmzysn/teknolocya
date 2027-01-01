@@ -42,8 +42,10 @@
     html, body {
       margin: 0; padding: 0; width: 100%; max-width: 100vw; overflow-x: hidden;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #051812;
       background: linear-gradient(155deg, #051812 0%, #093a2b 48%, #472811 100%);
       background-attachment: fixed; min-height: 100vh; color: #0f172a;
+      overscroll-behavior-y: none;
     }
     input, select, textarea { font-size: 16px !important; }
     .brand-font { font-family: 'Orbitron', sans-serif; letter-spacing: 0.06em; }
@@ -1564,54 +1566,69 @@
       document.getElementById('adminWheelWinsList').innerHTML = ww.length
         ? ww.map(x => `<div class="p-2 rounded-xl bg-amber-50 border border-amber-200 font-bold">${x.phone} (${x.customerCode}) · ${x.createdAt}</div>`).join('')
         : '<div class="text-slate-500">Henüz kazanan yok.</div>';
-      const lb = document.getElementById('adminLastWinnerBox');
-      if (state.wheelLastWinner) { lb.classList.remove('hidden'); document.getElementById('adminLastWinnerText').textContent = `${state.wheelLastWinner.phone} (${state.wheelLastWinner.customerCode}) · ${state.wheelLastWinner.createdAt}`; }
-      else lb.classList.add('hidden');
 
-      document.getElementById('gridBadgeOrders').textContent = String((state.orders || []).length);
-      document.getElementById('gridBadgeProducts').textContent = String((state.products || []).length);
-      document.getElementById('gridBadgeCards').textContent = String(Object.values(state.customerCards || {}).filter(v => v === 'yellow' || v === 'red').length);
-      document.getElementById('gridBadgePins').textContent = String((state.pinResetRequests || []).filter(r => r.status === 'pending').length);
-      if (showAdmin) openAdminSection(currentAdminSection);
-
-      const grid = document.getElementById('productGrid'); productMediaRegistry = {}; renderStoreSubCategoryBar();
-      const visible = (state.products || []).filter(p => {
-        const cat = p.category === 'magaza' ? 'magaza' : 'mezat';
-        if (cat !== currentStoreTab) return false;
-        if (currentStoreTab === 'magaza' && currentStoreSubCategory !== 'all') return (p.subCategory || 'kamp') === currentStoreSubCategory;
-        return true;
-      });
-      if (!visible.length) {
-        grid.innerHTML = `<div class="bg-white/90 rounded-2xl p-6 text-center text-sm text-slate-600 shadow">${currentStoreTab === 'magaza' ? 'Bu kategoride henüz ürün yok.' : 'Şu an yayında canlı mezat ürünü bulunmuyor.'}</div>`;
-      } else {
-        grid.innerHTML = visible.map(p => {
-          const allMedia = [...(p.images || []).map(url => ({ type: 'img', url })), ...(p.videos || []).map(url => ({ type: 'vid', url }))];
-          productMediaRegistry[p.id] = { title: p.name, items: allMedia };
-          const cashP = p.cashPrice || p.price || 0, cardP = p.cardPrice || p.price || 0, pColors = Array.isArray(p.colors) ? p.colors : [];
-          const activeCol = customerSelectedProductColor[p.id] || (pColors.length === 1 ? pColors[0] : '');
-          const waText = encodeURIComponent(`Merhaba, "${p.name}"${activeCol ? ` (${activeCol})` : ''} (${cashP}₺) hakkında bilgi almak istiyorum.`);
-          return `<article class="bg-white rounded-2xl shadow-lg p-4 space-y-3">
-            ${allMedia.length ? `<div id="media_box_${p.id}"></div>` : ''}
-            <div class="flex items-start justify-between gap-2"><h3 class="text-base font-extrabold text-slate-900">${p.name}</h3><span class="text-xs font-bold px-2.5 py-1 rounded-full ${p.stock > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-700'}">${p.stock > 0 ? `Stok: ${p.stock}` : 'Tükendi'}</span></div>
-            ${pColors.length ? `<div class="flex flex-wrap gap-1.5">${pColors.map(cn => `<button type="button" onclick="selectCustomerProductColor('${p.id}','${cn}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border ${activeCol === cn ? 'bg-emerald-700 text-white' : 'bg-slate-50 text-slate-700'}">${cn}</button>`).join('')}</div>` : ''}
-            ${p.description ? `<p class="text-xs text-slate-600">${p.description}</p>` : ''}
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button ${isAdmin || p.stock <= 0 ? 'disabled' : ''} onclick="addToCart('${p.id}','cash')" class="btn-tap py-2.5 px-3 rounded-xl bg-emerald-700 text-white font-bold text-xs shadow">💵 NAKİT/IBAN: ${cashP}₺ · Al</button>
-              <button ${isAdmin || p.stock <= 0 ? 'disabled' : ''} onclick="addToCart('${p.id}','card')" class="btn-tap py-2.5 px-3 rounded-xl bg-amber-600 text-white font-bold text-xs shadow">💳 KREDİ KARTI: ${cardP}₺ · Al</button>
-            </div>
-            <a href="https://wa.me/905315057556?text=${waText}" target="_blank" class="btn-tap flex items-center justify-center w-full py-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs">💬 Bu ürünle ilgili WhatsApp'tan Sor</a>
-          </article>`;
-        }).join('');
-        visible.forEach(p => { if (productMediaRegistry[p.id]?.items?.length) renderProductMediaBox(p.id); });
+      const lastWinBox = document.getElementById('adminLastWinnerBox');
+      const lastWinText = document.getElementById('adminLastWinnerText');
+      if (lastWinBox && lastWinText) {
+        if (state.wheelLastWinner) {
+          const w = state.wheelLastWinner;
+          lastWinText.textContent = `${w.phone} (${w.customerCode || maskPhoneForPublic(w.phone)}) · ${w.createdAt}`;
+          lastWinBox.classList.remove('hidden');
+        } else {
+          lastWinBox.classList.add('hidden');
+        }
       }
+      updateWheelModalUI();
+    }
 
-      const admList = document.getElementById('adminProductList');
-      admList.innerHTML = state.products.length ? state.products.map(p => `<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border"><div onclick="openEditProductModal('${p.id}')" class="flex-1 min-w-0 cursor-pointer"><div class="text-sm font-bold truncate">${p.name}</div><div class="text-[11px] text-slate-600">💵 ${p.cashPrice || p.price}₺ · Stok: ${p.stock}</div></div><div class="flex gap-1"><button onclick="adjustProductStock('${p.id}',-1)" class="w-8 h-8 rounded-lg bg-amber-100 font-bold">-</button><button onclick="adjustProductStock('${p.id}',1)" class="w-8 h-8 rounded-lg bg-emerald-100 font-bold">+</button><button onclick="deleteProduct('${p.id}')" class="px-2 py-1 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">Sil</button></div></div>`).join('') : '<p class="text-xs text-slate-500">Henüz ürün eklenmedi.</p>';
-
-      const ordList = document.getElementById('adminOrderList');
-      ordList.innerHTML = state.orders.length ? state.orders.map(o => `<div class="p-3 rounded-xl border text-xs space-y-1.5 ${o.status === 'paid' ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200'}"><div class="font-bold">#${o.orderNo} — ${o.item} (${o.price}₺)</div><div>${o.phone} · ${o.paymentType} · ${o.createdAt}</div>${o.status === 'pending' ? `<div class="flex gap-1.5"><button onclick="approveOrderPayment(${o.orderNo})" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white font-bold">Onayla</button><button onclick="markOrderUnpaidAndCard(${o.orderNo},'yellow')" class="px-2.5 py-1 rounded-lg bg-amber-500 text-white font-bold">Sarı Kart</button><button onclick="markOrderUnpaidAndCard(${o.orderNo},'red')" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold">Kırmızı Kart</button></div>` : ''}</div>`).join('') : '<p class="text-xs text-slate-500">Henüz sipariş yok.</p>';
-
-      renderActiveUsersList(); renderCustomerCardsManager(); updateCustomerNotifyUI(); updateNewProductBadges(); updateWheelModalUI();
+    function initPullToRefresh() {
+      const indicator = document.getElementById('ptrIndicator');
+      const textEl = document.getElementById('ptrText');
+      if (!indicator || !textEl) return;
+      let startY = 0, pulling = false, distance = 0, refreshing = false;
+      window.addEventListener('touchstart', e => {
+        if (refreshing || window.scrollY > 0) return;
+        if (e.touches && e.touches.length === 1) {
+          startY = e.touches[0].clientY;
+          pulling = true;
+          distance = 0;
+        }
+      }, { passive: true });
+      window.addEventListener('touchmove', e => {
+        if (!pulling || refreshing) return;
+        if (window.scrollY > 0) { pulling = false; return; }
+        const dy = e.touches[0].clientY - startY;
+        if (dy > 10) {
+          distance = Math.min(dy * 0.6, 85);
+          indicator.classList.add('visible');
+          indicator.style.transform = `translateX(-50%) translateY(${distance - 10}px)`;
+          textEl.textContent = distance > 55 ? 'Yenilemek için bırakın' : 'Yenilemek için çekin';
+        }
+      }, { passive: true });
+      window.addEventListener('touchend', async () => {
+        if (!pulling || refreshing) return;
+        pulling = false;
+        if (distance > 55) {
+          refreshing = true;
+          indicator.classList.add('refreshing');
+          indicator.style.transform = 'translateX(-50%) translateY(10px)';
+          textEl.textContent = 'Yenileniyor...';
+          try {
+            state = await loadState();
+            renderAll();
+            showToast('Güncellendi ✓');
+          } catch (err) {}
+          setTimeout(() => {
+            indicator.classList.remove('visible', 'refreshing');
+            indicator.style.transform = 'translateX(-50%) translateY(-80px)';
+            refreshing = false;
+          }, 500);
+        } else {
+          indicator.classList.remove('visible');
+          indicator.style.transform = 'translateX(-50%) translateY(-80px)';
+        }
+        distance = 0;
+      }, { passive: true });
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
@@ -1619,6 +1636,7 @@
       document.addEventListener('touchend', unlockAudioContext, { once: true, passive: true });
       renderColorPicker('addProdColorsContainer', addSelectedColors, 'add');
       initCategoryDragScroll();
+      initPullToRefresh();
       state = await loadState();
       handleIncomingProductsForNotifications(state.products);
       listenRealtimeState();
